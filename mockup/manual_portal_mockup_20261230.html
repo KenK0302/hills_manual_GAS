@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual_</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --bar: #ffffff;
+  --subbar: #f5f9ff;
+  --card: #ffffff;
+  --well: #f2f5f8;
+  --line: #e2e8f0;
+  --line-soft: #edf2f7;
+  --text: #0f172a;
+  --sub: #334155;
+  --muted: #64748b;
+
+  --blue: #0284c7;
+  --blue-dark: #0369a1;
+  --blue-soft: #e0f2fe;
+  --sky-bg: #f0f8ff;
+
+  --font-jp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-num: "Barlow Condensed", "DIN Condensed", ui-monospace, monospace;
+
+  --r-panel: 16px;
+  --r-card: 12px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-jp);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+  font-family: var(--font-jp);
+  font-size: 13px;
+  color: var(--text);
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  border-radius: var(--r-pill);
+  min-height: 36px;
+  padding: 0 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+button:hover {
+  background: var(--well);
+  border-color: #cbd5e1;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+button.btn-dark {
+  background: var(--text);
+  border-color: var(--text);
+  color: #ffffff;
+}
+button.btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+
+button.btn-sky {
+  background: var(--blue-soft);
+  border-color: #bae6fd;
+  color: var(--blue-dark);
+}
+button.btn-sky:hover { background: #cfeaff; }
+
+button.btn-blue {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+button.btn-blue:hover { background: var(--blue-dark); }
+
+button.btn-danger {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+button.btn-danger:hover { background: #ffe4e6; }
+
+button.btn-icon {
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+
+.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; }
+.ico-sm { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; }
+.ico-lg { width: 24px; height: 24px; flex-shrink: 0; display: inline-block; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* ===== トップバー ===== */
+.topbar {
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.brand-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  min-height: 36px;
+}
+.brand-btn:hover { background: transparent; color: var(--blue-dark); }
+
+.top-search {
+  position: relative;
+  flex: 1 1 360px;
+  max-width: 500px;
+  min-width: 0;
+}
+.top-search .s-ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+.top-search input {
+  width: 100%;
+  height: 38px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  padding: 0 40px 0 38px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+.top-search input:focus {
+  background: #ffffff;
+  border-color: var(--blue);
+  outline: none;
+}
+.top-search .s-help {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 26px;
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+.top-search .s-help:hover { color: var(--blue); background: var(--blue-soft); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-archive.is-on {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+/* ===== サブツールバー ===== */
+.subbar {
+  background: var(--subbar);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.view-seg {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  gap: 2px;
+}
+
+.view-seg button {
+  border: none;
+  background: transparent;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.view-seg button:hover { background: var(--well); }
+.view-seg button.active {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+/* ===== 本体シェル（左サイドバー + 右コンテンツ） ===== */
+.workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  align-items: start;
+}
+
+/* 左サイドバー */
+.sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  padding: 14px 12px;
+  position: sticky;
+  top: 58px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.cat-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cat-item {
+  width: 100%;
+  justify-content: space-between;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 7px 10px;
+  min-height: 36px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sub);
+  gap: 8px;
+}
+.cat-item:hover { background: var(--well); }
+.cat-item.active {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+.cat-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.cat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-count {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--well);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cat-item.active .cat-count {
+  background: #ffffff;
+  color: var(--blue-dark);
+}
+
+.side-foot {
+  margin-top: 8px;
+  padding: 12px 8px 2px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.total-pill {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: var(--blue-dark);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.role-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--well);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.role-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* ===== メインコンテンツ ===== */
+.main {
+  min-width: 0;
+  padding: 16px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 大カテゴリセクション */
+.cat-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+
+.cat-panel-head {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cat-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cat-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.cat-panel-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count-chip {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .86);
+  color: var(--sub);
+  border: 1px solid rgba(15, 23, 42, .06);
+  white-space: nowrap;
+}
+
+.btn-add-mini {
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  background: #ffffff;
+}
+
+/* グリッド表示（添付画像準拠） */
+.card-grid {
+  padding: 14px 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 12px;
+}
+
+.card-grid.is-mini {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+}
+
+.doc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.doc-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .22);
+}
+
+.doc-card.is-archived {
+  opacity: .68;
+  border-style: dashed;
+}
+
+.thumb {
+  position: relative;
+  height: 112px;
+  background: #eff6ff;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.card-grid.is-mini .thumb {
+  height: 68px;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-code {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.card-grid.is-mini .thumb-code {
+  font-size: 16px;
+}
+
+.code-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.origin-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: var(--r-pill);
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.3;
+}
+.origin-pill.drive { background: #0284c7; }
+.origin-pill.step  { background: #4f46e5; }
+.origin-pill.html  { background: #db2777; }
+
+.doc-body {
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.doc-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 35px;
+}
+
+.card-grid.is-mini .doc-title {
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.doc-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sub-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 102px;
+}
+
+.doc-meta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* テーブル表示 */
+.tbl-wrap {
+  overflow-x: auto;
+}
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.tbl th {
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.tbl td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover { background: #f8fafc; }
+
+/* ツリー表示 */
+.tree-body {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tree-group-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--sub);
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tree-children {
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tree-row:hover { background: var(--well); }
+
+/* 全体像表示 */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.ov-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+.ov-card:hover { border-color: #cbd5e1; box-shadow: 0 8px 20px -14px rgba(15, 23, 42, .2); }
+.ov-num {
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ov-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--well);
+  overflow: hidden;
+}
+.ov-fill { height: 100%; border-radius: 999px; }
+
+/* ===== 詳細ビュー / ステップビルダー ===== */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.detail-title {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.origin-bar {
+  background: var(--sky-bg);
+  border: 1px solid #bae6fd;
+  border-radius: var(--r-card);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.origin-url {
+  font-size: 11.5px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.html-frame {
+  width: 100%;
+  min-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: #ffffff;
+}
+
+/* ステップビルダー */
+.builder-bar {
+  background: var(--well);
+  border-radius: var(--r-card);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.block-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pblock {
+  grid-column: span 2;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pblock.is-half { grid-column: span 1; }
+.pblock.is-caution { background: #fffbeb; border-color: #fde68a; }
+.pblock.is-break {
+  background: #fdf2f8;
+  border: 1px dashed #f9a8d4;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+}
+.pblock.is-dragging { opacity: .55; border-color: var(--blue); }
+.pblock.is-over { border-color: var(--blue); background: #eff6ff; }
+
+.pblock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.step-badge {
+  background: var(--text);
+  color: #ffffff;
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field label, .field-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sub);
+}
+.inp, textarea.inp {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  padding: 8px 12px;
+  font-size: 13px;
+  min-height: 38px;
+}
+textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
+.inp:focus { border-color: var(--blue); outline: none; }
+
+.dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--r-sm);
+  background: #ffffff;
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dropzone.is-over { border-color: var(--blue); background: #eff6ff; color: var(--blue-dark); }
+
+.ck-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.ck-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--blue); }
+.ck-item.done { color: var(--muted); text-decoration: line-through; background: #f8fafc; }
+
+/* ===== モーダル ===== */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .42);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 680px;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: var(--r-panel);
+  box-shadow: 0 24px 64px -18px rgba(15, 23, 42, .35);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-head {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { margin: 0; font-size: 16px; font-weight: 900; }
+.modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.modal-foot {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tab-row {
+  display: flex;
+  gap: 4px;
+  background: var(--well);
+  padding: 4px;
+  border-radius: var(--r-pill);
+}
+.tab-row button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  min-height: 32px;
+  font-size: 12px;
+}
+.tab-row button.active {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+}
+
+.opt-list { display: flex; flex-direction: column; gap: 6px; }
+.opt-btn {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 42px;
+}
+.opt-btn.active {
+  background: var(--blue-soft);
+  border-color: #7dd3fc;
+  color: var(--blue-dark);
+}
+
+.toast-wrap {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.toast {
+  background: var(--text);
+  color: #ffffff;
+  border-radius: var(--r-pill);
+  padding: 9px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, .35);
+}
+
+.empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.hidden { display: none !important; }
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 960px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .top-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .top-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .top-actions button span.lbl-hide-sm { display: none; }
+  .subbar { padding: 8px 12px; }
+  .view-seg { max-width: 100%; overflow-x: auto; justify-content: flex-start; }
+  .view-seg button { flex-shrink: 0; padding: 0 10px; }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 12px;
+  }
+  .cat-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .cat-item {
+    width: auto;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: #ffffff;
+  }
+  .side-head, .side-foot, .role-chip { display: none; }
+  .main { padding: 12px 12px 32px; }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+  .block-grid { grid-template-columns: minmax(0, 1fr); }
+  .pblock, .pblock.is-half { grid-column: span 1; }
+}
+
+@media (max-width: 520px) {
+  .card-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== 印刷 ===== */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  .topbar, .subbar, .sidebar, .builder-bar, .pblock-bar, .dropzone, .no-print, .backdrop, .toast-wrap {
+    display: none !important;
+  }
+  body { background: #ffffff; }
+  .workspace { display: block; }
+  .main { padding: 0; }
+  .cat-panel, .panel { border: 1px solid #cbd5e1; break-inside: avoid; }
+  .pblock { break-inside: avoid; }
+  .pblock.is-break { display: block; height: 0; border: none; padding: 0; visibility: hidden; page-break-after: always; break-after: page; }
+  .inp, textarea.inp { border: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- トップバー -->
+<header class="topbar">
+  <button class="brand-btn" id="homeBtn" type="button">Manual_</button>
+
+  <div class="top-search">
+    <span class="s-ico" data-ico="search"></span>
+    <input id="searchInput" type="text" placeholder="資料タイトル・コード・担当者・カテゴリで検索...">
+    <button class="s-help" id="quickHelpBtn" type="button" title="検索のヒント">
+      <span data-ico="helpCircle"></span>
+    </button>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn-sky" id="guideBtn" type="button">
+      <span data-ico="helpCircle"></span>
+      <span class="lbl-hide-sm">ガイド</span>
+    </button>
+    <button id="codeSearchBtn" type="button">
+      <span data-ico="hash"></span>
+      <span class="lbl-hide-sm">コード検索</span>
+    </button>
+    <button class="btn-archive" id="archiveToggleBtn" type="button">
+      <span data-ico="archive"></span>
+      <span class="lbl-hide-sm">アーカイブ表示</span>
+    </button>
+    <button class="btn-icon" id="settingsBtn" type="button" title="設定・編集権限">
+      <span data-ico="settings"></span>
+    </button>
+    <button class="btn-dark" id="newBtn" type="button">
+      <span data-ico="plus"></span>
+      <span>新規作成</span>
+    </button>
+  </div>
+</header>
+
+<!-- サブツールバー -->
+<div class="subbar no-print">
+  <button id="catFilterBtn" type="button">
+    <span data-ico="tag"></span>
+    <span>カテゴリ検索</span>
+  </button>
+  <button id="sortBtn" type="button">
+    <span data-ico="arrowUpDown"></span>
+    <span id="sortLabel">コード昇順</span>
+    <span data-ico="chevronDown"></span>
+  </button>
+
+  <div class="view-seg" role="tablist" aria-label="表示切替">
+    <button class="active" data-view="grid" type="button"><span data-ico="grid"></span><span>グリッド</span></button>
+    <button data-view="mini" type="button"><span data-ico="layoutGrid"></span><span>ミニ</span></button>
+    <button data-view="table" type="button"><span data-ico="table"></span><span>テーブル</span></button>
+    <button data-view="tree" type="button"><span data-ico="gitBranch"></span><span>ツリー</span></button>
+    <button data-view="overview" type="button"><span data-ico="network"></span><span>全体像</span></button>
+  </div>
+
+  <button id="printBtn" type="button">
+    <span data-ico="printer"></span>
+    <span>画面印刷</span>
+  </button>
+</div>
+
+<!-- ワークスペース -->
+<div class="workspace">
+  <!-- 左サイドバー：大カテゴリ JUMP -->
+  <aside class="sidebar">
+    <div class="side-head">
+      <span>大カテゴリ</span>
+      <span>JUMP</span>
+    </div>
+    <nav id="catNav" class="cat-nav" aria-label="大カテゴリ"></nav>
+
+    <div class="side-foot">
+      <span>登録資料総数</span>
+      <span id="totalBadge" class="total-pill num">全 0 件</span>
+    </div>
+
+    <div class="role-chip" id="roleChip" title="設定から権限切替できます">
+      <span style="display:inline-flex;align-items:center;gap:6px;">
+        <span class="role-dot" id="roleDot"></span>
+        <span id="roleLabel">編集者モード</span>
+      </span>
+      <span class="num" style="color:var(--muted);">権限</span>
+    </div>
+  </aside>
+
+  <!-- 右メイン -->
+  <main class="main" id="mainArea"></main>
+</div>
+
+<!-- 共通モーダル -->
+<div id="backdrop" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <button id="modalCloseBtn" class="btn-icon" type="button" aria-label="閉じる"><span data-ico="x"></span></button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalFoot" class="modal-foot"></div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'hills_manual_gas_v3';
+  const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+  const ICONS = {
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    helpCircle: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    tag: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+    arrowUpDown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+    chevronDown: '<path d="m6 9 6 6 6-6"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    layoutGrid: '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="10" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/>',
+    table: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/>',
+    gitBranch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+    network: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5"/><path d="M5 17v-5h14v5"/>',
+    printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    fileCheck: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>',
+    wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+    folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
+    box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    arrowLeft: '<path d="m15 18-6-6 6-6"/>',
+    arrowUp: '<path d="m18 15-6-6-6 6"/>',
+    arrowDown: '<path d="m6 9 6 6 6-6"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    grip: '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M8 16H3v5"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+  };
+
+  function ico(name, cls) {
+    return `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.folder}</svg>`;
+  }
+
+  function hydrateIcons() {
+    document.querySelectorAll('[data-ico]').forEach(el => {
+      el.innerHTML = ico(el.getAttribute('data-ico'), 'ico-sm');
+    });
+  }
+
+  /* ===== 大カテゴリ定義（参考画像準拠） ===== */
+  const CATEGORIES = [
+    { id: 'c1', name: '1. 予約関連',               icon: 'calendar',  color: '#0284c7', bg: '#eff6ff', tagBg: '#e0f2fe' },
+    { id: 'c2', name: '2. 問診票・カルテ・術後説明', icon: 'clipboard', color: '#e11d48', bg: '#fff1f2', tagBg: '#ffe4e6' },
+    { id: 'c3', name: '3. 契約書・同意書・見積書',   icon: 'fileCheck', color: '#0d9488', bg: '#f0fdfa', tagBg: '#ccfbf1' },
+    { id: 'c4', name: '4. 支払関係',               icon: 'wallet',    color: '#d97706', bg: '#fffbeb', tagBg: '#fef3c7' },
+    { id: 'c5', name: '5. その他事務書類',         icon: 'folder',    color: '#7c3aed', bg: '#f5f3ff', tagBg: '#ede9fe' },
+    { id: 'c6', name: '6. 在庫関連',               icon: 'box',       color: '#ea580c', bg: '#fff7ed', tagBg: '#ffedd5' },
+    { id: 'c7', name: '7. OP介助手順・術後説明',   icon: 'activity',  color: '#0ea5e9', bg: '#f0f9ff', tagBg: '#e0f2fe' },
+    { id: 'c8', name: '8. SNS関連',                icon: 'share',     color: '#9333ea', bg: '#faf5ff', tagBg: '#f3e8ff' },
+    { id: 'c9', name: '9. スタッフ関連',           icon: 'users',     color: '#2563eb', bg: '#eff6ff', tagBg: '#dbeafe' }
+  ];
+
+  function getCat(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
+
+  function seedState() {
+    return {
+      isEditor: true, // 特定ユーザー判定（GAS接続時はサーバ判定）
+      editors: ['admin@example.com'],
+      lastSync: '2026-12-30 18:30',
+      docs: [
+        { id: 'd1', code: '1101', title: 'WEB予約受付・確定対応マニュアル', catId: 'c1', sub: '予約フロー', kind: 'drive', owner: '管理者', updatedAt: '2026-09-23', url: 'https://docs.google.com/document/d/demo1101/edit', archived: false, html: '', blocks: [] },
+        { id: 'd2', code: '1102', title: '電話予約・変更・キャンセル受付手順書', catId: 'c1', sub: '予約フロー', kind: 'step', owner: '管理者', updatedAt: '2026-08-28', url: '', archived: false, html: '', blocks: [
+          { id: 'b1', type: 'step', title: '予約台帳を開いて本人確認', body: '氏名・電話番号・希望メニューを復唱確認します。', width: 'half', img: '', items: [] },
+          { id: 'b2', type: 'step', title: '空き枠を確認し仮登録', body: '担当枠と所要時間に余裕があるか確認します。', width: 'half', img: '', items: [] },
+          { id: 'b3', type: 'caution', title: '当日キャンセルは規定料金を案内', body: '変更期限を過ぎている場合は管理者へ確認してから回答します。', width: 'full', img: '', items: [] },
+          { id: 'b4', type: 'checklist', title: '通話終了前チェック', body: '', width: 'full', img: '', items: [
+            { text: '日時と来院場所を復唱した', checked: false },
+            { text: '持ち物・注意事項を伝えた', checked: false }
+          ]}
+        ]},
+        { id: 'd3', code: '1201', title: '初診来院時_事前確認・注意事項案内', catId: 'c1', sub: '注意事項', kind: 'drive', owner: '管理者', updatedAt: '2026-08-25', url: 'https://docs.google.com/document/d/demo1201/edit', archived: false, html: '', blocks: [] },
+        { id: 'd4', code: '1301', title: '予約管理システム操作マニュアル', catId: 'c1', sub: 'システム', kind: 'html', owner: '管理者', updatedAt: '2026-08-10', url: '', archived: false, html: '<style>body{font-family:sans-serif;color:#0f172a;padding:16px;line-height:1.6}h3{margin:0 0 8px;color:#0284c7}li{margin-bottom:6px}</style><h3>予約管理システム 基本操作</h3><ol><li>カレンダー画面から対象日を選択</li><li>「新規予約」で氏名・メニューを入力</li><li>ステータスを「確定」へ変更して保存</li></ol>', blocks: [] },
+        { id: 'd5', code: '2101', title: '初診問診票_外科_男性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-01', url: 'https://drive.google.com/file/d/demo2101/view', archived: false, html: '', blocks: [] },
+        { id: 'd6', code: '2102', title: '初診問診票_外科_女性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', url: 'https://drive.google.com/file/d/demo2102/view', archived: false, html: '', blocks: [] },
+        { id: 'd7', code: '2201', title: '男性カルテ原本（シート連動）', catId: 'c2', sub: 'カルテ', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', url: 'https://docs.google.com/spreadsheets/d/demo2201/edit', archived: false, html: '', blocks: [] },
+        { id: 'd8', code: '2301', title: '術後説明マニュアル（印刷レイアウト）', catId: 'c2', sub: '術後説明', kind: 'step', owner: '管理者', updatedAt: '2026-09-02', url: '', archived: false, html: '', blocks: [
+          { id: 'b21', type: 'step', title: '当日〜翌日の安静ポイント', body: '激しい運動・入浴を控え、処方薬を用法通り服用します。', width: 'full', img: '', items: [] },
+          { id: 'b22', type: 'image', title: '経過観察イメージ（画像をD&D）', body: '', width: 'full', img: '', items: [] }
+        ]},
+        { id: 'd9', code: '3101', title: '同意書テンプレート一覧', catId: 'c3', sub: '同意書', kind: 'drive', owner: '管理者', updatedAt: '2026-09-12', url: 'https://drive.google.com/file/d/demo3101/view', archived: false, html: '', blocks: [] },
+        { id: 'd10', code: '4101', title: '売上入力フォーム 操作マニュアル（HTML）', catId: 'c4', sub: 'レジ・売上', kind: 'html', owner: '管理者', updatedAt: '2026-12-30', url: '', archived: false, html: '<style>body{font-family:sans-serif;color:#0f172a;padding:16px;line-height:1.6}.row{background:#fef3c7;padding:10px 12px;border-radius:8px;margin-top:8px}</style><strong>売上入力の基本フロー</strong><div class="row">1. 担当・メニューを選択 → 2. 支払方法と金額を確認 → 3. 登録</div>', blocks: [] },
+        { id: 'd11', code: '6101', title: '月次在庫棚卸しチェックシート', catId: 'c6', sub: '棚卸し', kind: 'drive', owner: '管理者', updatedAt: '2026-12-20', url: 'https://docs.google.com/spreadsheets/d/demo6101/edit', archived: false, html: '', blocks: [] },
+        { id: 'd12', code: '9101', title: '新人スタッフ初日オンボーディング', catId: 'c9', sub: '研修', kind: 'step', owner: '管理者', updatedAt: '2026-11-10', url: '', archived: false, html: '', blocks: [
+          { id: 'b91', type: 'step', title: 'アカウント発行と権限確認', body: 'Googleアカウント・ポータル閲覧権限を確認します。', width: 'full', img: '', items: [] }
+        ]},
+        { id: 'd13', code: '9001', title: '旧版シフト運用ルール（保管）', catId: 'c9', sub: '旧版', kind: 'drive', owner: '管理者', updatedAt: '2025-12-01', url: 'https://drive.google.com/file/d/demo9001/view', archived: true, html: '', blocks: [] }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let ui = {
+    view: 'grid', // grid | mini | table | tree | overview
+    selectedCat: '',
+    search: '',
+    sort: 'code_asc', // code_asc | code_desc | date_desc
+    showArchive: false,
+    mode: 'catalog', // catalog | detail | builder
+    activeDocId: null,
+    builderMode: 'edit',
+    dragId: null
+  };
+
+  function loadState() {
+    try {
+      const r = localStorage.getItem(STORAGE_KEY);
+      if (r) return JSON.parse(r);
+    } catch (e) {}
+    return seedState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (IS_GAS) {
+      google.script.run.withFailureHandler(() => {}).savePortalSnapshot(JSON.stringify(state));
+    }
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function sanitizeHtml(raw) {
+    let c = String(raw || '');
+    c = c.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+    c = c.replace(/<(iframe|object|embed|form|meta|link|base)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    c = c.replace(/<(iframe|object|embed|input|meta|link|base)\b[^>]*\/?>/gi, '');
+    c = c.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    c = c.replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, '$1="#"');
+    return c;
+  }
+
+  function todayStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  function toast(msg) {
+    const w = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
+  }
+
+  function canEdit() { return !!state.isEditor; }
+
+  /* ===== モーダル ===== */
+  function openModal({ title, bodyHtml, buttons }) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = bodyHtml || '';
+    const foot = document.getElementById('modalFoot');
+    foot.innerHTML = '';
+    (buttons || []).forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls || '';
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => {
+        if (b.onClick && b.onClick() === false) return;
+        closeModal();
+      });
+      foot.appendChild(btn);
+    });
+    document.getElementById('backdrop').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('backdrop').classList.add('hidden'); }
+
+  function kindPillHtml(kind) {
+    if (kind === 'step') return `<span class="origin-pill step">${ico('list', 'ico-sm')}手順</span>`;
+    if (kind === 'html') return `<span class="origin-pill html">${ico('code', 'ico-sm')}HTML</span>`;
+    return `<span class="origin-pill drive">${ico('link', 'ico-sm')}原本</span>`;
+  }
+
+  function filteredDocs() {
+    const q = ui.search.trim().toLowerCase();
+    let list = state.docs.filter(d => {
+      if (ui.showArchive ? !d.archived : d.archived) return false;
+      if (ui.selectedCat && d.catId !== ui.selectedCat) return false;
+      if (q) {
+        const c = getCat(d.catId);
+        const hay = `${d.code} ${d.title} ${d.sub} ${d.owner} ${c.name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    list.sort((a, b) => {
+      if (ui.sort === 'code_desc') return b.code.localeCompare(a.code);
+      if (ui.sort === 'date_desc') return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+      return a.code.localeCompare(b.code);
+    });
+    return list;
+  }
+
+  /* ===== サイドバー & ヘッダー同期 ===== */
+  function renderChrome() {
+    const activeDocs = state.docs.filter(d => ui.showArchive ? d.archived : !d.archived);
+    document.getElementById('totalBadge').textContent = `全 ${activeDocs.length} 件`;
+    document.getElementById('newBtn').classList.toggle('hidden', !canEdit());
+    document.getElementById('archiveToggleBtn').classList.toggle('is-on', ui.showArchive);
+    document.getElementById('roleLabel').textContent = canEdit() ? '編集者（特定ユーザー）' : '閲覧のみ';
+    document.getElementById('roleDot').style.background = canEdit() ? '#10b981' : '#94a3b8';
+
+    const sortLabels = { code_asc: 'コード昇順', code_desc: 'コード降順', date_desc: '更新日順' };
+    document.getElementById('sortLabel').textContent = sortLabels[ui.sort] || 'コード昇順';
+
+    document.querySelectorAll('.view-seg button').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-view') === ui.view && ui.mode === 'catalog');
+    });
+
+    const nav = document.getElementById('catNav');
+    nav.innerHTML = `
+      <button type="button" class="cat-item ${!ui.selectedCat && ui.mode === 'catalog' ? 'active' : ''}" data-cat="">
+        <span class="cat-left"><span class="cat-name">すべて</span></span>
+        <span class="cat-count">${activeDocs.length}</span>
+      </button>
+      ${CATEGORIES.map(c => {
+        const cnt = activeDocs.filter(d => d.catId === c.id).length;
+        const isSel = ui.selectedCat === c.id && ui.mode === 'catalog';
+        return `<button type="button" class="cat-item ${isSel ? 'active' : ''}" data-cat="${c.id}">
+          <span class="cat-left">
+            <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+            <span class="cat-name">${esc(c.name)}</span>
+          </span>
+          <span class="cat-count">${cnt}</span>
+        </button>`;
+      }).join('')}
+    `;
+    nav.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.selectedCat = btn.getAttribute('data-cat');
+        ui.mode = 'catalog';
+        render();
+      });
+    });
+  }
+
+  /* ===== メイン描画 ===== */
+  function render() {
+    renderChrome();
+    const main = document.getElementById('mainArea');
+    if (ui.mode === 'detail') return renderDetail(main);
+    if (ui.mode === 'builder') return renderBuilder(main);
+
+    const docs = filteredDocs();
+    if (ui.view === 'overview') return renderOverview(main, docs);
+
+    const targetCats = ui.selectedCat ? CATEGORIES.filter(c => c.id === ui.selectedCat) : CATEGORIES;
+    const html = targetCats.map(c => {
+      const items = docs.filter(d => d.catId === c.id);
+      if (ui.search && items.length === 0) return '';
+      if (!ui.selectedCat && items.length === 0 && !ui.showArchive) return '';
+
+      let body = '';
+      if (items.length === 0) {
+        body = `<div class="empty">該当する資料はありません</div>`;
+      } else if (ui.view === 'grid' || ui.view === 'mini') {
+        body = `<div class="card-grid ${ui.view === 'mini' ? 'is-mini' : ''}">
+          ${items.map(d => renderCardHtml(d, c)).join('')}
+        </div>`;
+      } else if (ui.view === 'table') {
+        body = `<div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th style="width:76px;">コード</th><th>資料タイトル</th><th style="width:120px;">小分類</th><th style="width:84px;">種別</th><th style="width:140px;">担当 / 更新日</th></tr></thead>
+          <tbody>${items.map(d => `<tr data-open-doc="${d.id}">
+            <td class="num" style="font-weight:800;font-size:15px;color:${c.color};">${esc(d.code)}</td>
+            <td style="font-weight:800;color:var(--text);">${esc(d.title)}</td>
+            <td><span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(d.sub)}</span></td>
+            <td>${d.kind === 'step' ? '手順書' : (d.kind === 'html' ? 'HTML' : '原本')}</td>
+            <td class="doc-meta">${esc(d.owner)}/${esc(d.updatedAt)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      } else if (ui.view === 'tree') {
+        const subs = [...new Set(items.map(i => i.sub || '一般'))];
+        body = `<div class="tree-body">${subs.map(sub => {
+          const group = items.filter(i => (i.sub || '一般') === sub);
+          return `<div>
+            <div class="tree-group-title"><span class="cat-dot" style="background:${c.color};"></span>${esc(sub)} (${group.length})</div>
+            <div class="tree-children">${group.map(d => `
+              <div class="tree-row" data-open-doc="${d.id}">
+                <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="num" style="font-weight:800;color:${c.color};font-size:15px;">${esc(d.code)}</span>
+                  <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.title)}</span>
+                </span>
+                <span class="doc-meta">${d.kind === 'step' ? '手順' : (d.kind === 'html' ? 'HTML' : '原本')} ・ ${esc(d.updatedAt)}</span>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      }
+
+      return `<section class="cat-panel">
+        <div class="cat-panel-head" style="background:${c.bg};">
+          <div class="cat-head-left">
+            <span class="cat-dot" style="background:${c.color};"></span>
+            <h2 class="cat-panel-title">${esc(c.name)}</h2>
+            <span class="count-chip">全 ${items.length} 件</span>
+          </div>
+          ${canEdit() ? `<button type="button" class="btn-add-mini" data-add-cat="${c.id}">${ico('plus', 'ico-sm')}<span>追加</span></button>` : ''}
+        </div>
+        ${body}
+      </section>`;
+    }).join('');
+
+    main.innerHTML = html || `<section class="cat-panel"><div class="empty">条件に合う資料がありません</div></section>`;
+
+    main.querySelectorAll('[data-open-doc]').forEach(el => {
+      el.addEventListener('click', () => {
+        ui.activeDocId = el.getAttribute('data-open-doc');
+        ui.mode = 'detail';
+        render();
+      });
+    });
+    main.querySelectorAll('[data-add-cat]').forEach(btn => {
+      btn.addEventListener('click', () => openCreateModal(btn.getAttribute('data-add-cat')));
+    });
+  }
+
+  function renderCardHtml(d, c) {
+    const thumbContent = d.thumbData
+      ? `<img src="${d.thumbData}" alt="${esc(d.title)}">`
+      : `<span style="color:#94a3b8;display:inline-flex;">${ico('image', 'ico-lg')}</span>
+         <span class="thumb-code" style="color:${c.color};">${esc(d.code)}</span>`;
+    return `<article class="doc-card ${d.archived ? 'is-archived' : ''}" data-open-doc="${d.id}">
+      <div class="thumb" style="background:${c.bg};">
+        <span class="code-pill">${esc(d.code)}</span>
+        ${kindPillHtml(d.kind)}
+        ${thumbContent}
+      </div>
+      <div class="doc-body">
+        <div class="doc-title">${esc(d.title)}</div>
+        <div class="doc-foot">
+          <span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(d.sub || '一般')}</span>
+          <span class="doc-meta">${esc(d.owner)}/${esc(d.updatedAt)}</span>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderOverview(main, docs) {
+    const max = Math.max(1, ...CATEGORIES.map(c => docs.filter(d => d.catId === c.id).length));
+    main.innerHTML = `<div class="overview-grid">${CATEGORIES.map(c => {
+      const cnt = docs.filter(d => d.catId === c.id).length;
+      const pct = Math.round((cnt / max) * 100);
+      return `<div class="ov-card" data-jump-cat="${c.id}">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="color:${c.color};display:inline-flex;align-items:center;gap:6px;font-weight:900;">${ico(c.icon, 'ico-sm')}${esc(c.name)}</span>
+        </div>
+        <div class="ov-num" style="color:${c.color};">${cnt}<span style="font-size:13px;color:var(--muted);margin-left:4px;">件</span></div>
+        <div class="ov-bar"><div class="ov-fill" style="width:${pct}%;background:${c.color};"></div></div>
+      </div>`;
+    }).join('')}</div>`;
+    main.querySelectorAll('[data-jump-cat]').forEach(el => {
+      el.addEventListener('click', () => {
+        ui.selectedCat = el.getAttribute('data-jump-cat');
+        ui.view = 'grid';
+        render();
+      });
+    });
+  }
+
+  /* ===== 詳細表示 ===== */
+  function renderDetail(main) {
+    const d = state.docs.find(x => x.id === ui.activeDocId);
+    if (!d) { ui.mode = 'catalog'; return render(); }
+    const c = getCat(d.catId);
+
+    let content = '';
+    if (d.kind === 'step') {
+      let stepNo = 0;
+      content = `<div class="block-grid">${(d.blocks || []).map(b => {
+        if (b.type === 'pagebreak') return `<div class="pblock is-break"><span style="color:#be123c;font-weight:800;">改ページ</span></div>`;
+        if (b.type === 'step') stepNo++;
+        const inner = b.type === 'checklist'
+          ? (b.items || []).map((it, i) => `<label class="ck-item ${it.checked ? 'done' : ''}"><input type="checkbox" ${it.checked ? 'checked' : ''} data-dck="${b.id}" data-i="${i}"><span>${esc(it.text)}</span></label>`).join('')
+          : (b.type === 'image' && b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>`);
+        return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}">
+          <div>${b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : (b.type === 'caution' ? `<span class="count-chip" style="color:#b45309;background:#fef3c7;">注意</span>` : `<span class="count-chip">${b.type === 'checklist' ? 'チェック' : '画像'}</span>`)}</div>
+          <div style="font-size:15px;font-weight:900;">${esc(b.title)}</div>
+          ${inner}
+        </div>`;
+      }).join('')}</div>`;
+    } else if (d.kind === 'html') {
+      content = `<iframe class="html-frame" sandbox="allow-same-origin" title="HTMLプレビュー"></iframe>`;
+    } else {
+      content = `<div class="origin-bar">
+        <div>
+          <div style="font-weight:900;">Google Drive 原本リンク</div>
+          <div class="origin-url">${esc(d.url)}</div>
+        </div>
+        <button type="button" class="btn-blue" id="openOriginBtn">${ico('ext', 'ico-sm')}<span>原本を開く</span></button>
+      </div>`;
+    }
+
+    main.innerHTML = `<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="backCatalogBtn">${ico('arrowLeft', 'ico-sm')}<span>一覧へ</span></button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="detailPrintBtn">${ico('printer', 'ico-sm')}<span>印刷</span></button>
+        ${canEdit() && d.kind === 'step' ? `<button type="button" class="btn-blue" id="goBuilderBtn">${ico('edit', 'ico-sm')}<span>編集・印刷配置</span></button>` : ''}
+        ${canEdit() ? `<button type="button" id="toggleArchiveDocBtn">${ico('archive', 'ico-sm')}<span>${d.archived ? '復元' : 'アーカイブ'}</span></button>` : ''}
+        ${canEdit() ? `<button type="button" class="btn-danger" id="deleteDocBtn">${ico('trash', 'ico-sm')}<span>削除</span></button>` : ''}
+      </div>
+    </div>
+    <section class="panel">
+      <div class="detail-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="num" style="font-weight:800;font-size:17px;color:${c.color};">${esc(d.code)}</span>
+            <span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(c.name)} / ${esc(d.sub || '一般')}</span>
+            ${d.archived ? `<span class="count-chip" style="background:#fef3c7;color:#92400e;">アーカイブ</span>` : ''}
+          </div>
+          <h1 class="detail-title">${esc(d.title)}</h1>
+        </div>
+        <span class="doc-meta">${esc(d.owner)} / 更新 ${esc(d.updatedAt)}</span>
+      </div>
+      ${content}
+    </section>`;
+
+    if (d.kind === 'html') {
+      const f = main.querySelector('iframe.html-frame');
+      if (f) f.srcdoc = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"></head><body>${sanitizeHtml(d.html)}</body></html>`;
+    }
+
+    document.getElementById('backCatalogBtn').addEventListener('click', () => { ui.mode = 'catalog'; render(); });
+    document.getElementById('detailPrintBtn').addEventListener('click', () => window.print());
+    const ob = document.getElementById('openOriginBtn');
+    if (ob) ob.addEventListener('click', () => window.open(d.url, '_blank', 'noopener'));
+    const gb = document.getElementById('goBuilderBtn');
+    if (gb) gb.addEventListener('click', () => { ui.mode = 'builder'; ui.builderMode = 'edit'; render(); });
+    const ab = document.getElementById('toggleArchiveDocBtn');
+    if (ab) ab.addEventListener('click', () => {
+      d.archived = !d.archived;
+      saveState();
+      toast(d.archived ? 'アーカイブしました' : '復元しました');
+      ui.mode = 'catalog';
+      render();
+    });
+    const db = document.getElementById('deleteDocBtn');
+    if (db) db.addEventListener('click', () => {
+      openModal({
+        title: '資料を削除しますか？',
+        bodyHtml: `<div>「${esc(d.title)}」を削除します。Drive原本は削除されません。</div>`,
+        buttons: [
+          { label: 'キャンセル' },
+          { label: '削除', cls: 'btn-danger', onClick: () => {
+            state.docs = state.docs.filter(x => x.id !== d.id);
+            saveState();
+            toast('削除しました');
+            ui.mode = 'catalog';
+            render();
+          }}
+        ]
+      });
+    });
+    main.querySelectorAll('[data-dck]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const b = d.blocks.find(x => x.id === cb.getAttribute('data-dck'));
+        if (b && b.items[cb.getAttribute('data-i')]) {
+          b.items[cb.getAttribute('data-i')].checked = cb.checked;
+          saveState();
+          render();
+        }
+      });
+    });
+  }
+
+  /* ===== ステップ手順書ビルダー・印刷配置 ===== */
+  function renderBuilder(main) {
+    const d = state.docs.find(x => x.id === ui.activeDocId);
+    if (!d) { ui.mode = 'catalog'; return render(); }
+    let stepNo = 0;
+
+    main.innerHTML = `<section class="panel">
+      <div class="builder-bar no-print">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="bBackBtn">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
+          <div class="view-seg">
+            <button type="button" class="${ui.builderMode === 'edit' ? 'active' : ''}" id="bEditBtn">編集</button>
+            <button type="button" class="${ui.builderMode === 'print' ? 'active' : ''}" id="bPrintModeBtn">印刷配置</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" data-add-b="step">＋ ステップ</button>
+          <button type="button" data-add-b="image">＋ 画像</button>
+          <button type="button" data-add-b="caution">＋ 注意</button>
+          <button type="button" data-add-b="checklist">＋ チェック</button>
+          <button type="button" data-add-b="pagebreak">＋ 改ページ</button>
+          <button type="button" class="btn-blue" id="bSaveBtn">保存</button>
+          <button type="button" class="btn-dark" id="bDoPrintBtn">${ico('printer', 'ico-sm')}<span>印刷・PDF</span></button>
+        </div>
+      </div>
+      <div style="font-size:18px;font-weight:900;">${esc(d.code)} ${esc(d.title)}</div>
+      <div class="block-grid">${(d.blocks || []).map((b, idx) => {
+        if (b.type === 'pagebreak') {
+          return `<div class="pblock is-break" draggable="true" data-bid="${b.id}">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#be123c;">${ico('scissors', 'ico-sm')}改ページ</span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" class="btn-icon" data-mv="up" data-i="${idx}" ${idx === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
+              <button type="button" class="btn-icon" data-mv="down" data-i="${idx}" ${idx === d.blocks.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
+              <button type="button" class="btn-icon btn-danger" data-del-b="${b.id}">${ico('trash', 'ico-sm')}</button>
+            </span>
+          </div>`;
+        }
+        if (b.type === 'step') stepNo++;
+        const bodyHtml = ui.builderMode === 'print'
+          ? (b.type === 'image' && b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : '') +
+            `<div style="font-weight:900;">${esc(b.title)}</div><div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>`
+          : (b.type === 'image'
+            ? `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="キャプション">
+               ${b.img ? `<img src="${b.img}" style="max-width:100%;max-height:240px;border-radius:8px;">` : ''}
+               <div class="dropzone" data-dz="${b.id}">${ico('upload', 'ico')}<span>画像をドロップ</span><input type="file" accept="image/*" class="hidden" data-fi="${b.id}"><button type="button" data-fp="${b.id}">ファイル選択</button></div>`
+            : `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="見出し" style="font-weight:800;">
+               <textarea class="inp" data-bf="body" data-bid="${b.id}" placeholder="内容">${esc(b.body)}</textarea>`);
+        return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}" draggable="true" data-bid="${b.id}">
+          <div class="pblock-bar">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <button type="button" class="btn-icon" style="cursor:grab;" title="ドラッグで移動">${ico('grip', 'ico-sm')}</button>
+              ${b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : `<span class="count-chip">${b.type === 'caution' ? '注意' : (b.type === 'image' ? '画像' : 'チェック')}</span>`}
+            </span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" data-bw="${b.id}">${b.width === 'half' ? '2列幅' : '全幅'}</button>
+              <button type="button" class="btn-icon" data-mv="up" data-i="${idx}" ${idx === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
+              <button type="button" class="btn-icon" data-mv="down" data-i="${idx}" ${idx === d.blocks.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
+              <button type="button" class="btn-icon btn-danger" data-del-b="${b.id}">${ico('trash', 'ico-sm')}</button>
+            </span>
+          </div>
+          ${bodyHtml}
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+
+    document.getElementById('bBackBtn').addEventListener('click', () => { ui.mode = 'detail'; render(); });
+    document.getElementById('bEditBtn').addEventListener('click', () => { ui.builderMode = 'edit'; render(); });
+    document.getElementById('bPrintModeBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); });
+    document.getElementById('bSaveBtn').addEventListener('click', () => { d.updatedAt = todayStr(); saveState(); toast('保存しました'); });
+    document.getElementById('bDoPrintBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); setTimeout(() => window.print(), 120); });
+    main.querySelectorAll('[data-add-b]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-add-b');
+        d.blocks.push({ id: `b${Date.now()}`, type, title: type === 'caution' ? '注意点' : '新しい項目', body: '', width: 'full', img: '', items: type === 'checklist' ? [{ text: '確認項目', checked: false }] : [] });
+        saveState(); render();
+      });
+    });
+    main.querySelectorAll('[data-bf]').forEach(el => {
+      el.addEventListener('input', () => {
+        const b = d.blocks.find(x => x.id === el.getAttribute('data-bid'));
+        if (b) b[el.getAttribute('data-bf')] = el.value;
+      });
+    });
+    main.querySelectorAll('[data-bw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = d.blocks.find(x => x.id === btn.getAttribute('data-bw'));
+        if (b) { b.width = b.width === 'half' ? 'full' : 'half'; saveState(); render(); }
+      });
+    });
+    main.querySelectorAll('[data-mv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-i'));
+        const ni = btn.getAttribute('data-mv') === 'up' ? i - 1 : i + 1;
+        if (ni < 0 || ni >= d.blocks.length) return;
+        const [mv] = d.blocks.splice(i, 1);
+        d.blocks.splice(ni, 0, mv);
+        saveState(); render();
+      });
+    });
+    main.querySelectorAll('[data-del-b]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        d.blocks = d.blocks.filter(x => x.id !== btn.getAttribute('data-del-b'));
+        saveState(); render();
+      });
+    });
+    main.querySelectorAll('[data-fp]').forEach(btn => {
+      btn.addEventListener('click', () => { const inp = main.querySelector(`[data-fi="${btn.getAttribute('data-fp')}"]`); if (inp) inp.click(); });
+    });
+    main.querySelectorAll('[data-fi]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const b = d.blocks.find(x => x.id === inp.getAttribute('data-fi'));
+          if (b) { b.img = r.result; saveState(); render(); }
+        };
+        r.readAsDataURL(f);
+      });
+    });
+    main.querySelectorAll('[data-dz]').forEach(z => {
+      z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('is-over'); });
+      z.addEventListener('dragleave', () => z.classList.remove('is-over'));
+      z.addEventListener('drop', e => {
+        e.preventDefault(); z.classList.remove('is-over');
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && f.type.startsWith('image/')) {
+          const r = new FileReader();
+          r.onload = () => {
+            const b = d.blocks.find(x => x.id === z.getAttribute('data-dz'));
+            if (b) { b.img = r.result; saveState(); render(); }
+          };
+          r.readAsDataURL(f);
+        }
+      });
+    });
+    main.querySelectorAll('.pblock[draggable="true"]').forEach(card => {
+      card.addEventListener('dragstart', () => { ui.dragId = card.getAttribute('data-bid'); card.classList.add('is-dragging'); });
+      card.addEventListener('dragend', () => { ui.dragId = null; main.querySelectorAll('.pblock').forEach(c => c.classList.remove('is-dragging', 'is-over')); });
+      card.addEventListener('dragover', e => { if (ui.dragId && ui.dragId !== card.getAttribute('data-bid')) { e.preventDefault(); card.classList.add('is-over'); } });
+      card.addEventListener('dragleave', () => card.classList.remove('is-over'));
+      card.addEventListener('drop', e => {
+        const tid = card.getAttribute('data-bid');
+        if (!ui.dragId || ui.dragId === tid) return;
+        e.preventDefault();
+        const fi = d.blocks.findIndex(x => x.id === ui.dragId);
+        const ti = d.blocks.findIndex(x => x.id === tid);
+        const [mv] = d.blocks.splice(fi, 1);
+        d.blocks.splice(ti, 0, mv);
+        saveState(); render();
+      });
+    });
+  }
+
+  /* ===== 新規作成モーダル（Drive原本 / ステップ手順 / HTML・CSS取込） ===== */
+  function openCreateModal(defaultCatId) {
+    if (!canEdit()) { toast('編集権限がありません'); return; }
+    let kind = 'drive';
+    let catId = defaultCatId || ui.selectedCat || 'c1';
+
+    openModal({
+      title: '新規作成',
+      bodyHtml: `
+        <div class="tab-row" id="kindTabs">
+          <button type="button" class="active" data-k="drive">Drive原本</button>
+          <button type="button" data-k="step">ステップ手順</button>
+          <button type="button" data-k="html">HTML / CSS</button>
+        </div>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;">
+          <div class="field"><label for="mCode">コード</label><input id="mCode" class="inp num" value="${String(Math.floor(1000 + Math.random() * 8999))}"></div>
+          <div class="field"><label for="mSub">小分類</label><input id="mSub" class="inp" placeholder="例: 予約フロー"></div>
+        </div>
+        <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" placeholder="例: 初回受付マニュアル"></div>
+        <div class="field"><span class="field-lbl">大カテゴリ</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mCatBtns">
+            ${CATEGORIES.map(c => `<button type="button" class="${c.id === catId ? 'btn-sky' : ''}" style="min-height:30px;font-size:11.5px;" data-mc="${c.id}">${esc(c.name)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field" id="mDriveField"><label for="mUrl">Google Drive URL / ID</label><input id="mUrl" class="inp" placeholder="https://docs.google.com/..."></div>
+        <div class="field hidden" id="mHtmlField"><label for="mHtml">HTML / CSSソース</label><textarea id="mHtml" class="inp" placeholder="AI出力のHTML/CSSを貼り付け"></textarea></div>
+      `,
+      buttons: [
+        { label: 'キャンセル' },
+        { label: '登録', cls: 'btn-dark', onClick: () => {
+          const title = document.getElementById('mTitle').value.trim();
+          const code = document.getElementById('mCode').value.trim() || '0000';
+          const sub = document.getElementById('mSub').value.trim() || '一般';
+          if (!title) { toast('タイトルを入力してください'); return false; }
+          const doc = {
+            id: `d${Date.now()}`, code, title, catId, sub, kind,
+            owner: '管理者', updatedAt: todayStr(), archived: false,
+            url: kind === 'drive' ? document.getElementById('mUrl').value.trim() : '',
+            html: kind === 'html' ? sanitizeHtml(document.getElementById('mHtml').value) : '',
+            blocks: kind === 'step' ? [{ id: `b${Date.now()}`, type: 'step', title: '手順1', body: '', width: 'full', img: '', items: [] }] : []
+          };
+          state.docs.push(doc);
+          saveState();
+          toast('追加しました');
+          if (kind === 'step') { ui.activeDocId = doc.id; ui.mode = 'builder'; ui.builderMode = 'edit'; }
+          render();
+        }}
+      ]
+    });
+
+    document.querySelectorAll('#kindTabs button').forEach(b => {
+      b.addEventListener('click', () => {
+        kind = b.getAttribute('data-k');
+        document.querySelectorAll('#kindTabs button').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('mDriveField').classList.toggle('hidden', kind !== 'drive');
+        document.getElementById('mHtmlField').classList.toggle('hidden', kind !== 'html');
+      });
+    });
+    document.querySelectorAll('#mCatBtns button').forEach(b => {
+      b.addEventListener('click', () => {
+        catId = b.getAttribute('data-mc');
+        document.querySelectorAll('#mCatBtns button').forEach(x => x.classList.toggle('btn-sky', x === b));
+      });
+    });
+  }
+
+  /* ===== その他モーダル ===== */
+  function openSettingsModal() {
+    openModal({
+      title: '設定・編集権限',
+      bodyHtml: `
+        <div class="field">
+          <span class="field-lbl">現在の表示モード（プレビュー確認用）</span>
+          <div class="tab-row">
+            <button type="button" id="setEditorOn" class="${canEdit() ? 'active' : ''}">編集者（特定ユーザー）</button>
+            <button type="button" id="setEditorOff" class="${!canEdit() ? 'active' : ''}">閲覧のみ（一般）</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="editorsInput">編集許可メールアドレス（1行1件）</label>
+          <textarea id="editorsInput" class="inp">${esc((state.editors || []).join('\n'))}</textarea>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--well);padding:10px 12px;border-radius:10px;">
+          <span style="font-size:12px;color:var(--sub);">最終同期: ${esc(state.lastSync)}</span>
+          <button type="button" id="syncNowBtn">${ico('refresh', 'ico-sm')}<span>Drive同期</span></button>
+        </div>
+      `,
+      buttons: [
+        { label: '閉じる' },
+        { label: '保存', cls: 'btn-dark', onClick: () => {
+          state.editors = document.getElementById('editorsInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          saveState();
+          toast('設定を保存しました');
+          render();
+        }}
+      ]
+    });
+    document.getElementById('setEditorOn').addEventListener('click', () => { state.isEditor = true; saveState(); render(); openSettingsModal(); });
+    document.getElementById('setEditorOff').addEventListener('click', () => { state.isEditor = false; saveState(); render(); openSettingsModal(); });
+    document.getElementById('syncNowBtn').addEventListener('click', () => { state.lastSync = todayStr(); saveState(); toast('Drive同期完了'); });
+  }
+
+  function openCodeSearch() {
+    openModal({
+      title: 'コード検索',
+      bodyHtml: `<div class="field"><label for="codeInp">4桁コード</label><input id="codeInp" class="inp num" style="font-size:20px;" placeholder="例: 1101"></div>`,
+      buttons: [
+        { label: 'キャンセル' },
+        { label: '開く', cls: 'btn-dark', onClick: () => {
+          const v = document.getElementById('codeInp').value.trim();
+          const hit = state.docs.find(d => d.code === v);
+          if (!hit) { toast(`コード ${v} は見つかりません`); return false; }
+          ui.activeDocId = hit.id;
+          ui.mode = 'detail';
+          render();
+        }}
+      ]
+    });
+    setTimeout(() => { const el = document.getElementById('codeInp'); if (el) el.focus(); }, 60);
+  }
+
+  function openGuide() {
+    openModal({
+      title: 'ガイド',
+      bodyHtml: `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--sub);">
+          <div><strong>原本</strong>：Google Drive上の元ファイルと連動。元を更新すれば最新になります。</div>
+          <div><strong>手順</strong>：ステップ・画像・注意・改ページをドラッグ＆ドロップで並べてA4印刷できます。</div>
+          <div><strong>HTML</strong>：AI出力のHTML/CSSをそのまま貼り付けて安全に表示できます。</div>
+          <div><strong>権限</strong>：編集・追加・削除は許可リストの特定ユーザーのみ可能です。</div>
+        </div>`,
+      buttons: [{ label: '閉じる', cls: 'btn-dark' }]
+    });
+  }
+
+  /* ===== イベント結線 ===== */
+  hydrateIcons();
+  document.getElementById('homeBtn').addEventListener('click', () => { ui.mode = 'catalog'; ui.selectedCat = ''; ui.showArchive = false; render(); });
+  document.getElementById('searchInput').addEventListener('input', e => { ui.search = e.target.value; ui.mode = 'catalog'; render(); });
+  document.getElementById('quickHelpBtn').addEventListener('click', openGuide);
+  document.getElementById('guideBtn').addEventListener('click', openGuide);
+  document.getElementById('codeSearchBtn').addEventListener('click', openCodeSearch);
+  document.getElementById('archiveToggleBtn').addEventListener('click', () => { ui.showArchive = !ui.showArchive; ui.mode = 'catalog'; render(); });
+  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+  document.getElementById('newBtn').addEventListener('click', () => openCreateModal());
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('catFilterBtn').addEventListener('click', () => {
+    openModal({
+      title: 'カテゴリ選択',
+      bodyHtml: `<div class="opt-list">
+        <button type="button" class="opt-btn ${!ui.selectedCat ? 'active' : ''}" data-pick-c=""><span>すべて</span></button>
+        ${CATEGORIES.map(c => `<button type="button" class="opt-btn ${ui.selectedCat === c.id ? 'active' : ''}" data-pick-c="${c.id}"><span>${esc(c.name)}</span></button>`).join('')}
+      </div>`,
+      buttons: [{ label: '閉じる' }]
+    });
+    document.querySelectorAll('[data-pick-c]').forEach(b => {
+      b.addEventListener('click', () => { ui.selectedCat = b.getAttribute('data-pick-c'); ui.mode = 'catalog'; closeModal(); render(); });
+    });
+  });
+  document.getElementById('sortBtn').addEventListener('click', () => {
+    const opts = [
+      { v: 'code_asc', l: 'コード昇順' },
+      { v: 'code_desc', l: 'コード降順' },
+      { v: 'date_desc', l: '更新日順' }
+    ];
+    openModal({
+      title: '並び替え',
+      bodyHtml: `<div class="opt-list">${opts.map(o => `<button type="button" class="opt-btn ${ui.sort === o.v ? 'active' : ''}" data-s="${o.v}"><span>${o.l}</span></button>`).join('')}</div>`,
+      buttons: [{ label: '閉じる' }]
+    });
+    document.querySelectorAll('[data-s]').forEach(b => {
+      b.addEventListener('click', () => { ui.sort = b.getAttribute('data-s'); closeModal(); render(); });
+    });
+  });
+  document.querySelectorAll('.view-seg button').forEach(b => {
+    b.addEventListener('click', () => { ui.view = b.getAttribute('data-view'); ui.mode = 'catalog'; render(); });
+  });
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') closeModal(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
