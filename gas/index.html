@@ -56,24 +56,24 @@ button, input, textarea {
 
 button {
   cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--card);
+  border: none;
+  background: transparent;
   color: var(--sub);
   border-radius: var(--r-pill);
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
 button:hover {
   background: var(--well);
-  border-color: #cbd5e1;
+  color: var(--text);
 }
 
 button:focus-visible,
@@ -84,42 +84,88 @@ textarea:focus-visible {
 }
 
 button:disabled {
-  opacity: .42;
+  opacity: .4;
   cursor: not-allowed;
 }
 
+button.btn-soft {
+  background: var(--well);
+  color: var(--sub);
+}
+button.btn-soft:hover { background: #e6edf5; color: var(--text); }
+
 button.btn-dark {
   background: var(--text);
-  border-color: var(--text);
   color: #ffffff;
 }
-button.btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+button.btn-dark:hover { background: #1e293b; color: #ffffff; }
 
 button.btn-sky {
   background: var(--blue-soft);
-  border-color: #bae6fd;
   color: var(--blue-dark);
 }
-button.btn-sky:hover { background: #cfeaff; }
+button.btn-sky:hover { background: #cce8fb; color: var(--blue-dark); }
 
 button.btn-blue {
   background: var(--blue);
-  border-color: var(--blue);
   color: #ffffff;
 }
-button.btn-blue:hover { background: var(--blue-dark); }
+button.btn-blue:hover { background: var(--blue-dark); color: #ffffff; }
 
 button.btn-danger {
   background: #fff1f2;
-  border-color: #fecdd3;
   color: #be123c;
 }
-button.btn-danger:hover { background: #ffe4e6; }
+button.btn-danger:hover { background: #ffe4e6; color: #9f1239; }
 
 button.btn-icon {
   min-width: 36px;
   width: 36px;
+  height: 36px;
   padding: 0;
+  border-radius: var(--r-pill);
+}
+
+/* ===== カスタムツールチップ ===== */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: rgba(15, 23, 42, .94);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 130ms ease, transform 130ms ease;
+  z-index: 80;
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, .35);
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+.top-actions [data-tip]:last-child::after,
+.top-actions [data-tip].tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-4px);
+}
+.top-actions [data-tip]:last-child:hover::after,
+.top-actions [data-tip].tip-end:hover::after {
+  transform: translateY(0);
 }
 
 .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; }
@@ -127,24 +173,30 @@ button.btn-icon {
 .ico-lg { width: 24px; height: 24px; flex-shrink: 0; display: inline-block; }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-/* ===== トップバー ===== */
+/* ===== トップバー（線なし・すっきりトーン分離） ===== */
 .topbar {
   background: var(--bar);
-  border-bottom: 1px solid var(--line);
   padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   position: sticky;
   top: 0;
   z-index: 40;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, .04);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .brand-btn {
-  border: none;
   background: transparent;
-  padding: 4px 6px;
+  padding: 4px 8px;
   font-size: 19px;
   font-weight: 900;
   color: var(--text);
@@ -153,99 +205,105 @@ button.btn-icon {
 }
 .brand-btn:hover { background: transparent; color: var(--blue-dark); }
 
-.top-search {
-  position: relative;
-  flex: 1 1 360px;
-  max-width: 500px;
-  min-width: 0;
-}
-.top-search .s-ico {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-  display: inline-flex;
-}
-.top-search input {
-  width: 100%;
-  height: 38px;
+/* 展開式コンパクト検索 */
+.search-expand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
-  background: #f8fafc;
-  padding: 0 40px 0 38px;
-  font-size: 12.5px;
-  color: var(--text);
+  transition: background-color 180ms ease, width 220ms ease, padding 180ms ease;
 }
-.top-search input:focus {
-  background: #ffffff;
-  border-color: var(--blue);
-  outline: none;
+.search-expand.is-open {
+  background: var(--well);
+  padding: 0 6px 0 4px;
 }
-.top-search .s-help {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  min-width: 26px;
-  width: 26px;
-  min-height: 26px;
-  height: 26px;
-  padding: 0;
+.search-expand input {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
   border: none;
   background: transparent;
+  height: 36px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text);
+  transition: width 220ms ease, opacity 160ms ease, padding 180ms ease;
+}
+.search-expand.is-open input {
+  width: 240px;
+  opacity: 1;
+  pointer-events: auto;
+  padding: 0 6px;
+}
+.search-expand input:focus {
+  outline: none;
+}
+.search-expand .search-clear-btn {
+  display: none;
+  min-width: 28px;
+  width: 28px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0;
   color: var(--muted);
 }
-.top-search .s-help:hover { color: var(--blue); background: var(--blue-soft); }
+.search-expand.is-open .search-clear-btn {
+  display: inline-flex;
+}
 
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .btn-archive.is-on {
   background: #fef3c7;
-  border-color: #fcd34d;
   color: #92400e;
 }
 
-/* ===== サブツールバー ===== */
+/* ===== サブツールバー（線なし・淡い面で区別） ===== */
 .subbar {
   background: var(--subbar);
-  border-bottom: 1px solid var(--line);
   padding: 8px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-.view-seg {
+.subbar .view-seg {
   display: inline-flex;
   align-items: center;
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .75);
+  border: none;
   border-radius: var(--r-pill);
   padding: 3px;
   gap: 2px;
 }
 
 .view-seg button {
-  border: none;
   background: transparent;
   min-height: 30px;
-  padding: 0 12px;
-  font-size: 12.5px;
+  padding: 0 11px;
+  font-size: 12px;
   color: var(--sub);
 }
 .view-seg button:hover { background: var(--well); }
 .view-seg button.active {
   background: var(--blue-soft);
   color: var(--blue-dark);
+}
+
+.view-picker-mobile {
+  display: none;
+}
+
+.cat-picker-compact {
+  display: none;
 }
 
 /* ===== 本体シェル（左サイドバー + 右コンテンツ） ===== */
@@ -255,17 +313,19 @@ button.btn-icon {
   align-items: start;
 }
 
-/* 左サイドバー */
+/* 左サイドバー（線を減らし、白面だけで区切る） */
 .sidebar {
   background: var(--card);
-  border-right: 1px solid var(--line);
-  padding: 14px 12px;
+  padding: 16px 12px;
+  margin: 16px 0 0 16px;
+  border-radius: var(--r-panel);
   position: sticky;
-  top: 58px;
+  top: 72px;
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  box-shadow: 0 2px 12px -6px rgba(15, 23, 42, .07);
 }
 
 .side-head {
@@ -340,7 +400,6 @@ button.btn-icon {
 .side-foot {
   margin-top: 8px;
   padding: 12px 8px 2px;
-  border-top: 1px solid var(--line-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -350,8 +409,7 @@ button.btn-icon {
 }
 
 .total-pill {
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
+  background: var(--blue-soft);
   color: var(--blue-dark);
   border-radius: var(--r-pill);
   padding: 2px 10px;
@@ -387,21 +445,20 @@ button.btn-icon {
   gap: 16px;
 }
 
-/* 大カテゴリセクション */
+/* 大カテゴリセクション（枠線をなくし面トーンと薄い影で表現） */
 .cat-panel {
   background: var(--card);
-  border: 1px solid var(--line);
   border-radius: var(--r-panel);
   overflow: hidden;
+  box-shadow: 0 2px 14px -6px rgba(15, 23, 42, .07);
 }
 
 .cat-panel-head {
-  padding: 10px 16px;
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--line-soft);
 }
 
 .cat-head-left {
@@ -435,7 +492,6 @@ button.btn-icon {
   border-radius: var(--r-pill);
   background: rgba(255, 255, 255, .86);
   color: var(--sub);
-  border: 1px solid rgba(15, 23, 42, .06);
   white-space: nowrap;
 }
 
@@ -443,10 +499,15 @@ button.btn-icon {
   min-height: 28px;
   padding: 0 11px;
   font-size: 11.5px;
+  background: rgba(255, 255, 255, .9);
+  color: var(--sub);
+}
+.btn-add-mini:hover {
   background: #ffffff;
+  color: var(--text);
 }
 
-/* グリッド表示（添付画像準拠） */
+/* グリッド表示（枠線なし・トーナル面） */
 .card-grid {
   padding: 14px 16px 16px;
   display: grid;
@@ -460,33 +521,30 @@ button.btn-icon {
 }
 
 .doc-card {
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: #f8fafc;
   border-radius: var(--r-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   text-align: left;
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 .doc-card:hover {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .22);
+  background: #ffffff;
+  box-shadow: 0 12px 26px -14px rgba(15, 23, 42, .22);
 }
 
 .doc-card.is-archived {
   opacity: .68;
-  border-style: dashed;
 }
 
 .thumb {
   position: relative;
   height: 112px;
   background: #eff6ff;
-  border-bottom: 1px solid var(--line-soft);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -523,7 +581,6 @@ button.btn-icon {
   top: 8px;
   left: 8px;
   background: rgba(255, 255, 255, .94);
-  border: 1px solid var(--line);
   border-radius: 6px;
   padding: 2px 7px;
   font-family: var(--font-num);
@@ -531,6 +588,7 @@ button.btn-icon {
   font-weight: 800;
   color: var(--text);
   line-height: 1.2;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
 }
 
 .origin-pill {
@@ -962,51 +1020,71 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 
 .hidden { display: none !important; }
 
-/* ===== レスポンシブ ===== */
+.cat-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cat-tile-btn {
+  width: 100%;
+  justify-content: space-between;
+  background: var(--well);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 46px;
+  text-align: left;
+  font-size: 12.5px;
+}
+.cat-tile-btn:hover { background: #e6edf5; }
+.cat-tile-btn.active {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+
+/* ===== レスポンシブ（横スライド完全廃止 → モーダル選択） ===== */
 @media (max-width: 960px) {
   .topbar {
-    flex-wrap: wrap;
     padding: 10px 14px;
     gap: 8px;
   }
-  .top-search {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: none;
+  .search-expand.is-open {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 8px;
+    z-index: 60;
+    background: #ffffff;
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, .25);
+    padding: 2px 6px;
+  }
+  .search-expand.is-open input {
+    width: 100%;
+    flex: 1;
   }
   .top-actions {
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 2px;
   }
   .top-actions button span.lbl-hide-sm { display: none; }
-  .subbar { padding: 8px 12px; }
-  .view-seg { max-width: 100%; overflow-x: auto; justify-content: flex-start; }
-  .view-seg button { flex-shrink: 0; padding: 0 10px; }
+  .top-actions .btn-dark { padding: 0 12px; }
+  .subbar {
+    padding: 8px 12px;
+    justify-content: flex-start;
+  }
+  .subbar .view-seg { display: none; }
+  .view-picker-mobile { display: inline-flex; }
+  .cat-picker-compact { display: inline-flex; }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
   .sidebar {
-    position: static;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-    padding: 10px 12px;
+    display: none;
   }
-  .cat-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .cat-item {
-    width: auto;
-    flex-shrink: 0;
-    border: 1px solid var(--line);
-    background: #ffffff;
-  }
-  .side-head, .side-foot, .role-chip { display: none; }
   .main { padding: 12px 12px 32px; }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
   .block-grid { grid-template-columns: minmax(0, 1fr); }
   .pblock, .pblock.is-half { grid-column: span 1; }
+  .cat-modal-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 520px) {
@@ -1033,46 +1111,46 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 
 <!-- トップバー -->
 <header class="topbar">
-  <button class="brand-btn" id="homeBtn" type="button">Manual_</button>
-
-  <div class="top-search">
-    <span class="s-ico" data-ico="search"></span>
-    <input id="searchInput" type="text" placeholder="資料タイトル・コード・担当者・カテゴリで検索...">
-    <button class="s-help" id="quickHelpBtn" type="button" title="検索のヒント">
-      <span data-ico="helpCircle"></span>
-    </button>
+  <div class="topbar-left">
+    <button class="brand-btn" id="homeBtn" type="button">Manual_</button>
   </div>
 
   <div class="top-actions">
-    <button class="btn-sky" id="guideBtn" type="button">
-      <span data-ico="helpCircle"></span>
-      <span class="lbl-hide-sm">ガイド</span>
-    </button>
-    <button id="codeSearchBtn" type="button">
+    <div class="search-expand" id="searchExpand">
+      <button class="btn-icon" id="searchToggleBtn" type="button" aria-label="検索を開く" data-tip="検索（/ キーでも開閉）">
+        <span data-ico="search"></span>
+      </button>
+      <input id="searchInput" type="text" placeholder="タイトル・コード・担当者...">
+      <button class="search-clear-btn" id="searchClearBtn" type="button" aria-label="検索を閉じる">
+        <span data-ico="x"></span>
+      </button>
+    </div>
+    <button class="btn-icon" id="codeSearchBtn" type="button" aria-label="コード検索" data-tip="4桁コードで開く">
       <span data-ico="hash"></span>
-      <span class="lbl-hide-sm">コード検索</span>
     </button>
-    <button class="btn-archive" id="archiveToggleBtn" type="button">
+    <button class="btn-icon btn-archive" id="archiveToggleBtn" type="button" aria-label="アーカイブ表示" data-tip="アーカイブ表示">
       <span data-ico="archive"></span>
-      <span class="lbl-hide-sm">アーカイブ表示</span>
     </button>
-    <button class="btn-icon" id="settingsBtn" type="button" title="設定・編集権限">
+    <button class="btn-icon" id="guideBtn" type="button" aria-label="使い方ガイド" data-tip="使い方ガイド">
+      <span data-ico="helpCircle"></span>
+    </button>
+    <button class="btn-icon" id="settingsBtn" type="button" aria-label="設定・編集権限" data-tip="設定・編集権限">
       <span data-ico="settings"></span>
     </button>
-    <button class="btn-dark" id="newBtn" type="button">
+    <button class="btn-dark tip-end" id="newBtn" type="button" data-tip="原本・手順・HTMLを追加">
       <span data-ico="plus"></span>
-      <span>新規作成</span>
+      <span class="lbl-hide-sm">新規作成</span>
     </button>
   </div>
 </header>
 
 <!-- サブツールバー -->
 <div class="subbar no-print">
-  <button id="catFilterBtn" type="button">
+  <button class="btn-soft" id="catFilterBtn" type="button" data-tip="カテゴリを一覧から選ぶ">
     <span data-ico="tag"></span>
-    <span>カテゴリ検索</span>
+    <span id="catFilterLabel">カテゴリ</span>
   </button>
-  <button id="sortBtn" type="button">
+  <button id="sortBtn" type="button" data-tip="並び順を変更">
     <span data-ico="arrowUpDown"></span>
     <span id="sortLabel">コード昇順</span>
     <span data-ico="chevronDown"></span>
@@ -1086,9 +1164,15 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     <button data-view="overview" type="button"><span data-ico="network"></span><span>全体像</span></button>
   </div>
 
-  <button id="printBtn" type="button">
+  <button class="view-picker-mobile" id="viewMobileBtn" type="button">
+    <span data-ico="grid"></span>
+    <span id="viewMobileLabel">グリッド</span>
+    <span data-ico="chevronDown"></span>
+  </button>
+
+  <button id="printBtn" type="button" data-tip="現在の画面を印刷">
     <span data-ico="printer"></span>
-    <span>画面印刷</span>
+    <span>印刷</span>
   </button>
 </div>
 
@@ -1364,6 +1448,18 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 
     const sortLabels = { code_asc: 'コード昇順', code_desc: 'コード降順', date_desc: '更新日順' };
     document.getElementById('sortLabel').textContent = sortLabels[ui.sort] || 'コード昇順';
+
+    const viewLabels = { grid: 'グリッド', mini: 'ミニ', table: 'テーブル', tree: 'ツリー', overview: '全体像' };
+    document.getElementById('viewMobileLabel').textContent = viewLabels[ui.view] || 'グリッド';
+
+    const catLbl = document.getElementById('catFilterLabel');
+    if (ui.selectedCat) {
+      catLbl.textContent = getCat(ui.selectedCat).name.replace(/^\d+\.\s*/, '');
+    } else {
+      catLbl.textContent = 'カテゴリ';
+    }
+    document.getElementById('catFilterBtn').classList.toggle('btn-sky', !!ui.selectedCat);
+    document.getElementById('catFilterBtn').classList.toggle('btn-soft', !ui.selectedCat);
 
     document.querySelectorAll('.view-seg button').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-view') === ui.view && ui.mode === 'catalog');
@@ -1913,30 +2009,114 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     });
   }
 
+  /* ===== 開閉式検索フォーム ===== */
+  const searchExpand = document.getElementById('searchExpand');
+  const searchInput = document.getElementById('searchInput');
+  function openSearchBar() {
+    searchExpand.classList.add('is-open');
+    setTimeout(() => searchInput.focus(), 60);
+  }
+  function closeSearchBar(clearText) {
+    if (clearText) {
+      searchInput.value = '';
+      ui.search = '';
+      render();
+    }
+    if (!searchInput.value.trim()) {
+      searchExpand.classList.remove('is-open');
+    }
+  }
+  document.getElementById('searchToggleBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    if (searchExpand.classList.contains('is-open') && !searchInput.value.trim()) {
+      closeSearchBar(false);
+    } else {
+      openSearchBar();
+    }
+  });
+  document.getElementById('searchClearBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    closeSearchBar(true);
+  });
+  searchInput.addEventListener('input', e => { ui.search = e.target.value; ui.mode = 'catalog'; render(); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#searchExpand')) closeSearchBar(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      openSearchBar();
+    } else if (e.key === 'Escape') {
+      closeSearchBar(false);
+      closeModal();
+    }
+  });
+
+  /* ===== カテゴリ検索モーダル（横スライド完全代替） ===== */
+  function openCategoryModal() {
+    const activeDocs = state.docs.filter(d => ui.showArchive ? d.archived : !d.archived);
+    openModal({
+      title: 'カテゴリを選ぶ',
+      bodyHtml: `<div class="cat-modal-grid">
+        <button type="button" class="cat-tile-btn ${!ui.selectedCat ? 'active' : ''}" data-pick-c="">
+          <span>すべて</span>
+          <span class="cat-count">${activeDocs.length}</span>
+        </button>
+        ${CATEGORIES.map(c => {
+          const cnt = activeDocs.filter(d => d.catId === c.id).length;
+          return `<button type="button" class="cat-tile-btn ${ui.selectedCat === c.id ? 'active' : ''}" data-pick-c="${c.id}">
+            <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;">
+              <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
+            </span>
+            <span class="cat-count">${cnt}</span>
+          </button>`;
+        }).join('')}
+      </div>`,
+      buttons: [{ label: '閉じる' }]
+    });
+    document.querySelectorAll('[data-pick-c]').forEach(b => {
+      b.addEventListener('click', () => {
+        ui.selectedCat = b.getAttribute('data-pick-c');
+        ui.mode = 'catalog';
+        closeModal();
+        render();
+      });
+    });
+  }
+
+  /* ===== モバイル用表示切替モーダル ===== */
+  function openViewModal() {
+    const vOpts = [
+      { v: 'grid', l: 'グリッド', i: 'grid' },
+      { v: 'mini', l: 'ミニ', i: 'layoutGrid' },
+      { v: 'table', l: 'テーブル', i: 'table' },
+      { v: 'tree', l: 'ツリー', i: 'gitBranch' },
+      { v: 'overview', l: '全体像', i: 'network' }
+    ];
+    openModal({
+      title: '表示形式',
+      bodyHtml: `<div class="opt-list">${vOpts.map(o => `<button type="button" class="opt-btn ${ui.view === o.v ? 'active' : ''}" data-pv="${o.v}">
+        <span style="display:inline-flex;align-items:center;gap:8px;">${ico(o.i, 'ico-sm')}<span>${o.l}</span></span>
+      </button>`).join('')}</div>`,
+      buttons: [{ label: '閉じる' }]
+    });
+    document.querySelectorAll('[data-pv]').forEach(b => {
+      b.addEventListener('click', () => { ui.view = b.getAttribute('data-pv'); ui.mode = 'catalog'; closeModal(); render(); });
+    });
+  }
+
   /* ===== イベント結線 ===== */
   hydrateIcons();
   document.getElementById('homeBtn').addEventListener('click', () => { ui.mode = 'catalog'; ui.selectedCat = ''; ui.showArchive = false; render(); });
-  document.getElementById('searchInput').addEventListener('input', e => { ui.search = e.target.value; ui.mode = 'catalog'; render(); });
-  document.getElementById('quickHelpBtn').addEventListener('click', openGuide);
   document.getElementById('guideBtn').addEventListener('click', openGuide);
   document.getElementById('codeSearchBtn').addEventListener('click', openCodeSearch);
   document.getElementById('archiveToggleBtn').addEventListener('click', () => { ui.showArchive = !ui.showArchive; ui.mode = 'catalog'; render(); });
   document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
   document.getElementById('newBtn').addEventListener('click', () => openCreateModal());
   document.getElementById('printBtn').addEventListener('click', () => window.print());
-  document.getElementById('catFilterBtn').addEventListener('click', () => {
-    openModal({
-      title: 'カテゴリ選択',
-      bodyHtml: `<div class="opt-list">
-        <button type="button" class="opt-btn ${!ui.selectedCat ? 'active' : ''}" data-pick-c=""><span>すべて</span></button>
-        ${CATEGORIES.map(c => `<button type="button" class="opt-btn ${ui.selectedCat === c.id ? 'active' : ''}" data-pick-c="${c.id}"><span>${esc(c.name)}</span></button>`).join('')}
-      </div>`,
-      buttons: [{ label: '閉じる' }]
-    });
-    document.querySelectorAll('[data-pick-c]').forEach(b => {
-      b.addEventListener('click', () => { ui.selectedCat = b.getAttribute('data-pick-c'); ui.mode = 'catalog'; closeModal(); render(); });
-    });
-  });
+  document.getElementById('catFilterBtn').addEventListener('click', openCategoryModal);
+  document.getElementById('viewMobileBtn').addEventListener('click', openViewModal);
   document.getElementById('sortBtn').addEventListener('click', () => {
     const opts = [
       { v: 'code_asc', l: 'コード昇順' },
