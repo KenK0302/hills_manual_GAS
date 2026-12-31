@@ -599,14 +599,105 @@ button.btn-icon {
 
 .thumb-code {
   font-family: var(--font-num);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   line-height: 1;
+}
+
+.thumb-big-ico {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb-big-ico svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.9;
 }
 
 .card-grid.is-mini .thumb-code {
   font-size: 16px;
+}
+.card-grid.is-mini .thumb-big-ico svg {
+  width: 24px;
+  height: 24px;
+}
+
+.card-hover-tools {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 130ms ease;
+  z-index: 6;
+}
+.doc-card:hover .card-hover-tools,
+.doc-card:focus-within .card-hover-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+.card-hover-tools button {
+  min-width: 26px;
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, .78);
+  color: #ffffff;
+}
+.card-hover-tools button:hover {
+  background: rgba(15, 23, 42, .95);
+  color: #ffffff;
+}
+
+/* サムネイル用Webアイコンピッカー */
+.icon-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.icon-pick-btn {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--sub);
+}
+.icon-pick-btn:hover { background: #e2ebf5; }
+.icon-pick-btn.active {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swatch-btn {
+  min-width: 28px;
+  width: 28px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+}
+.swatch-btn.active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--text);
+}
+@media (max-width: 520px) {
+  .icon-pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .code-pill {
@@ -862,23 +953,46 @@ button.btn-icon {
 
 .pblock {
   grid-column: span 2;
-  background: #f8fafc;
-  border: 1px solid #edf2f7;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 .pblock.is-half { grid-column: span 1; }
 .pblock.is-caution { background: #fffbeb; border-color: #fde68a; }
-.pblock.is-dragging { opacity: .5; border-color: var(--blue); }
-.pblock.is-over { border-color: var(--blue); background: #eff6ff; }
+.pblock.is-dragging {
+  opacity: .42;
+  transform: scale(0.97);
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+/* 移動先アニメーション（周辺ブロックがズレて青ラインで挿入位置を明示） */
+.pblock.drop-before {
+  transform: translateY(10px);
+  box-shadow: 0 -4px 0 0 var(--blue), 0 -10px 18px -12px rgba(2, 132, 199, .6);
+}
+.pblock.drop-after {
+  transform: translateY(-10px);
+  box-shadow: 0 4px 0 0 var(--blue), 0 10px 18px -12px rgba(2, 132, 199, .6);
+}
+.pblock.is-half.drop-before {
+  transform: translateX(8px);
+  box-shadow: -4px 0 0 0 var(--blue), -10px 0 18px -12px rgba(2, 132, 199, .6);
+}
+.pblock.is-half.drop-after {
+  transform: translateX(-8px);
+  box-shadow: 4px 0 0 0 var(--blue), 10px 0 18px -12px rgba(2, 132, 199, .6);
+}
 .pblock.is-compact-print {
+  position: relative;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  padding: 10px 12px;
+  padding: 10px 14px;
   cursor: grab;
 }
 .pblock.is-compact-print.is-caution {
@@ -1718,8 +1832,31 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/>',
     refresh: '<path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M8 16H3v5"/>',
     lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+    checkSquare: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
   };
+
+  const THUMB_ICON_KEYS = [
+    'fileText', 'book', 'clipboard', 'fileCheck', 'table', 'calendar',
+    'phone', 'wallet', 'calculator', 'box', 'activity', 'heart',
+    'users', 'monitor', 'code', 'camera', 'wrench', 'chart',
+    'mail', 'share', 'shield', 'lock', 'clock', 'star'
+  ];
+  const THUMB_SWATCHES = ['#0284c7', '#e11d48', '#0d9488', '#d97706', '#7c3aed', '#ea580c', '#0f172a'];
 
   function ico(name, cls) {
     return `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.folder}</svg>`;
@@ -2074,10 +2211,30 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     main.innerHTML = html || `<section class="cat-panel"><div class="empty">条件に合う資料がありません</div></section>`;
 
     main.querySelectorAll('[data-open-doc]').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.card-hover-tools')) return;
         ui.activeDocId = el.getAttribute('data-open-doc');
         ui.mode = 'detail';
         render();
+      });
+    });
+    main.querySelectorAll('[data-edit-doc]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const doc = state.docs.find(x => x.id === btn.getAttribute('data-edit-doc'));
+        if (doc) openCreateModal(doc.catId, doc);
+      });
+    });
+    main.querySelectorAll('[data-arc-doc]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const doc = state.docs.find(x => x.id === btn.getAttribute('data-arc-doc'));
+        if (doc) {
+          doc.archived = !doc.archived;
+          saveState();
+          toast(doc.archived ? 'アーカイブしました' : '復元しました');
+          render();
+        }
       });
     });
     main.querySelectorAll('[data-add-cat]').forEach(btn => {
@@ -2086,15 +2243,22 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
 
   function renderCardHtml(d, c) {
+    const iconKey = d.thumbIcon || c.icon || 'fileText';
+    const iconColor = d.thumbColor || c.color;
     const thumbContent = d.thumbData
       ? `<img src="${d.thumbData}" alt="${esc(d.title)}">`
-      : `<span style="color:#94a3b8;display:inline-flex;">${ico('image', 'ico-lg')}</span>
-         <span class="thumb-code" style="color:${c.color};">${esc(d.code)}</span>`;
+      : `<span class="thumb-big-ico" style="color:${iconColor};">${ico(iconKey)}</span>
+         <span class="thumb-code" style="color:${iconColor};">${esc(d.code)}</span>`;
+    const hoverTools = canEdit() ? `<div class="card-hover-tools">
+      <button type="button" data-edit-doc="${d.id}" data-tip="編集">${ico('edit', 'ico-sm')}</button>
+      <button type="button" data-arc-doc="${d.id}" data-tip="${d.archived ? '復元' : 'アーカイブ'}">${ico('archive', 'ico-sm')}</button>
+    </div>` : '';
     return `<article class="doc-card ${d.archived ? 'is-archived' : ''}" data-open-doc="${d.id}">
       <div class="thumb" style="background:${c.bg};">
         <span class="code-pill">${esc(d.code)}</span>
         ${kindPillHtml(d.kind)}
         ${thumbContent}
+        ${hoverTools}
       </div>
       <div class="doc-body">
         <div class="doc-title">${esc(d.title)}</div>
@@ -2179,7 +2343,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       <button type="button" id="backCatalogBtn">${ico('arrowLeft', 'ico-sm')}<span>一覧へ</span></button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" id="detailPrintBtn">${ico('printer', 'ico-sm')}<span>印刷</span></button>
-        ${canEdit() && d.kind === 'step' ? `<button type="button" class="btn-blue" id="goBuilderBtn">${ico('edit', 'ico-sm')}<span>編集・印刷配置</span></button>` : ''}
+        ${canEdit() ? `<button type="button" class="btn-soft" id="detailEditMetaBtn">${ico('edit', 'ico-sm')}<span>情報・サムネ編集</span></button>` : ''}
+        ${canEdit() && d.kind === 'step' ? `<button type="button" class="btn-blue" id="goBuilderBtn">${ico('layoutGrid', 'ico-sm')}<span>紙面編集・印刷配置</span></button>` : ''}
         ${canEdit() ? `<button type="button" id="toggleArchiveDocBtn">${ico('archive', 'ico-sm')}<span>${d.archived ? '復元' : 'アーカイブ'}</span></button>` : ''}
         ${canEdit() ? `<button type="button" class="btn-danger" id="deleteDocBtn">${ico('trash', 'ico-sm')}<span>削除</span></button>` : ''}
       </div>
@@ -2214,6 +2379,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
     document.getElementById('backCatalogBtn').addEventListener('click', () => { ui.mode = 'catalog'; render(); });
     document.getElementById('detailPrintBtn').addEventListener('click', () => window.print());
+    const em = document.getElementById('detailEditMetaBtn');
+    if (em) em.addEventListener('click', () => openCreateModal(d.catId, d));
     const ob = document.getElementById('openOriginBtn');
     if (ob) ob.addEventListener('click', () => window.open(d.url, '_blank', 'noopener'));
     const gb = document.getElementById('goBuilderBtn');
@@ -2384,98 +2551,202 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     ];
   }
 
+  /* ===== ステップブロック編集モーダル（鉛筆ボタン・ダブルクリックで開く） ===== */
+  function openBlockEditModal(doc, block) {
+    const pages = normalizePages(doc);
+    let draft = {
+      title: block.title || '',
+      body: block.body || '',
+      width: block.width || 'full',
+      page: block.page || 1,
+      img: block.img || '',
+      imgFileId: block.imgFileId || '',
+      imgDriveUrl: block.imgDriveUrl || '',
+      items: Array.isArray(block.items) ? block.items.map(it => ({ text: it.text || '', checked: !!it.checked })) : []
+    };
+
+    function drawModal() {
+      const canImg = block.type === 'step' || block.type === 'caution' || block.type === 'image';
+      const imgSection = canImg ? `
+        <div class="field">
+          <span class="field-lbl">画像（任意・Google Driveに自動共有保存）</span>
+          ${draft.img
+            ? `<div class="step-img-box"><img src="${draft.img}" alt=""><div class="step-img-tools"><label class="file-pick-lbl is-dark">変更<input type="file" accept="image/*" id="beImgInput"></label><button type="button" id="beRmImgBtn">削除</button></div></div>`
+            : `<div class="dropzone" id="beDropzone" style="padding:12px;">
+                <span>画像をドロップ / Ctrl+Vで貼付</span>
+                <label class="file-pick-lbl btn-sky">${ico('image', 'ico-sm')}<span>画像を選択</span><input type="file" accept="image/*" id="beImgInput"></label>
+              </div>`}
+        </div>` : '';
+
+      const checklistSection = block.type === 'checklist' ? `
+        <div class="field">
+          <span class="field-lbl">チェック項目</span>
+          <div style="display:flex;flex-direction:column;gap:6px;" id="beCkList">
+            ${draft.items.map((it, i) => `<div style="display:flex;gap:6px;align-items:center;">
+              <input class="inp" value="${esc(it.text)}" data-be-cki="${i}" placeholder="確認項目">
+              <button type="button" class="btn-icon btn-danger" data-be-ckd="${i}">${ico('trash', 'ico-sm')}</button>
+            </div>`).join('')}
+          </div>
+          <div><button type="button" class="btn-soft" id="beAddCkBtn">${ico('plus', 'ico-sm')}<span>項目を追加</span></button></div>
+        </div>` : `
+        <div class="field">
+          <label for="beBody">本文・詳細</label>
+          <textarea id="beBody" class="inp" style="min-height:86px;" placeholder="手順や補足を入力">${esc(draft.body)}</textarea>
+        </div>`;
+
+      openModal({
+        title: block.type === 'step' ? 'ステップを編集' : (block.type === 'caution' ? '注意ブロックを編集' : (block.type === 'image' ? '画像ブロックを編集' : 'チェックリストを編集')),
+        bodyHtml: `
+          <div class="field">
+            <label for="beTitle">見出し</label>
+            <input id="beTitle" class="inp" value="${esc(draft.title)}" placeholder="見出しを入力">
+          </div>
+          ${checklistSection}
+          ${imgSection}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <span class="field-lbl">印刷幅</span>
+              <div class="seg-choice" id="beWidthSeg">
+                <button type="button" data-bw-v="full" class="${draft.width === 'full' ? 'active' : ''}">全幅</button>
+                <button type="button" data-bw-v="half" class="${draft.width === 'half' ? 'active' : ''}">2列幅</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-lbl">配置ページ</span>
+              <div class="seg-choice" id="bePageSeg">
+                ${pages.map(p => `<button type="button" data-bp-v="${p}" class="${draft.page === p ? 'active' : ''}">P${p}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        `,
+        buttons: [
+          { label: '削除', cls: 'btn-danger', onClick: () => {
+            doc.blocks = doc.blocks.filter(x => x.id !== block.id);
+            saveState(); render(); toast('削除しました');
+          }},
+          { label: 'キャンセル' },
+          { label: '反映', cls: 'btn-dark', onClick: () => {
+            block.title = draft.title;
+            block.body = draft.body;
+            block.width = draft.width;
+            block.page = draft.page;
+            block.img = draft.img;
+            block.imgFileId = draft.imgFileId;
+            block.imgDriveUrl = draft.imgDriveUrl;
+            block.items = draft.items;
+            doc.updatedAt = todayStr();
+            saveState(); render(); toast('内容を更新しました');
+          }}
+        ]
+      });
+
+      document.getElementById('beTitle').addEventListener('input', e => { draft.title = e.target.value; });
+      const bodyEl = document.getElementById('beBody');
+      if (bodyEl) bodyEl.addEventListener('input', e => { draft.body = e.target.value; });
+
+      document.querySelectorAll('#beWidthSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          draft.width = b.getAttribute('data-bw-v');
+          document.querySelectorAll('#beWidthSeg button').forEach(x => x.classList.toggle('active', x === b));
+        });
+      });
+      document.querySelectorAll('#bePageSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          draft.page = Number(b.getAttribute('data-bp-v'));
+          document.querySelectorAll('#bePageSeg button').forEach(x => x.classList.toggle('active', x === b));
+        });
+      });
+      document.querySelectorAll('[data-be-cki]').forEach(inp => {
+        inp.addEventListener('input', () => { draft.items[Number(inp.getAttribute('data-be-cki'))].text = inp.value; });
+      });
+      document.querySelectorAll('[data-be-ckd]').forEach(btn => {
+        btn.addEventListener('click', () => { draft.items.splice(Number(btn.getAttribute('data-be-ckd')), 1); drawModal(); });
+      });
+      const addCk = document.getElementById('beAddCkBtn');
+      if (addCk) addCk.addEventListener('click', () => { draft.items.push({ text: '確認項目', checked: false }); drawModal(); });
+
+      const setDraftFile = file => {
+        if (!file || !file.type.startsWith('image/')) return;
+        toast('画像を処理中...');
+        compressImageToDataUrl(file, 1200, 0.82).then(dataUrl => {
+          draft.img = dataUrl;
+          drawModal();
+          if (IS_GAS) {
+            google.script.run
+              .withSuccessHandler(res => {
+                draft.imgFileId = res.fileId || '';
+                draft.imgDriveUrl = res.url || '';
+                draft.img = res.previewUrl || dataUrl;
+                toast('Driveに共有保存しました');
+                drawModal();
+              })
+              .withFailureHandler(() => { toast('Drive保存に失敗（画面内保持）'); })
+              .uploadStepImage(dataUrl, `${doc.code || 'doc'}_${block.id}_${Date.now()}.jpg`);
+          }
+        });
+      };
+
+      const fi = document.getElementById('beImgInput');
+      if (fi) fi.addEventListener('change', () => { if (fi.files && fi.files[0]) setDraftFile(fi.files[0]); });
+      const rm = document.getElementById('beRmImgBtn');
+      if (rm) rm.addEventListener('click', () => { draft.img = ''; draft.imgFileId = ''; draft.imgDriveUrl = ''; drawModal(); });
+      const dz = document.getElementById('beDropzone');
+      if (dz) {
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('is-over'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault(); dz.classList.remove('is-over');
+          const f = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) setDraftFile(f);
+        });
+      }
+      ui.activePasteHandler = setDraftFile;
+    }
+    drawModal();
+  }
+
   function renderBuilder(main) {
     const d = state.docs.find(x => x.id === ui.activeDocId);
     if (!d) { ui.mode = 'catalog'; return render(); }
     if (!d.orientation) d.orientation = 'portrait';
     if (!ui.printZoom) ui.printZoom = 'fit';
-    const isPrint = ui.builderMode === 'print';
     const pages = normalizePages(d);
     let stepNo = 0;
 
     function renderBlockCard(b, pageNo, idxInPage, pageItems) {
       if (b.type === 'step') stepNo++;
       const badge = b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : `<span class="count-chip">${b.type === 'caution' ? '注意' : (b.type === 'image' ? '画像' : 'チェック')}</span>`;
-      const canAttachImg = b.type === 'step' || b.type === 'caution';
       const movePageBtn = pages.length > 1
-        ? `<button type="button" class="btn-soft" data-move-page="${b.id}" data-tip="別のページへ移動">P${pageNo} ▾</button>`
+        ? `<button type="button" data-move-page="${b.id}">P${pageNo} ▾</button>`
         : '';
 
-      const imgBoxHtml = b.img ? `<div class="step-img-box">
-        <img src="${b.img}" alt="${esc(b.title)}">
-        ${b.imgUploading ? `<div class="img-saving-tag">Driveへ保存中...</div>` : (!isPrint ? `<div class="step-img-tools">
-          <label class="file-pick-lbl is-dark">変更<input type="file" accept="image/*" data-fi="${b.id}"></label>
-          <button type="button" data-rm-img="${b.id}">削除</button>
-        </div>` : '')}
-      </div>` : '';
-
-      let bodyHtml = '';
-      if (isPrint) {
-        bodyHtml = `<div class="pblock-badge-inline">${badge}</div>`;
-        if (b.type === 'checklist') {
-          bodyHtml += `<div style="font-weight:900;font-size:13.5px;margin-bottom:4px;">${esc(b.title)}</div>` +
-            (b.items || []).map(it => `<div class="ck-item" style="cursor:default;padding:4px 8px;margin-bottom:3px;"><input type="checkbox" ${it.checked ? 'checked' : ''} disabled><span>${esc(it.text)}</span></div>`).join('');
-        } else if (b.type === 'image') {
-          bodyHtml += (b.img ? `<img src="${b.img}" style="max-width:100%;max-height:260px;border-radius:8px;display:block;margin-bottom:6px;">` : `<div class="dropzone" style="padding:12px;">写真スペース（編集で追加）</div>`) +
-            `<div style="font-weight:900;font-size:13px;">${esc(b.title)}</div>` +
-            (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;">${esc(b.body)}</div>` : '');
-        } else if (b.img) {
-          bodyHtml += `<div class="step-with-img">
-            <div><div style="font-weight:900;font-size:13.5px;margin-bottom:2px;">${esc(b.title)}</div><div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div></div>
-            ${imgBoxHtml}
-          </div>`;
-        } else {
-          bodyHtml += `<div style="font-weight:900;font-size:13.5px;margin-bottom:2px;">${esc(b.title)}</div>` +
-            (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div>` : '');
-        }
+      let bodyHtml = `<div class="pblock-badge-inline">${badge}</div>`;
+      if (b.type === 'checklist') {
+        bodyHtml += `<div style="font-weight:900;font-size:13.5px;margin-bottom:4px;">${esc(b.title)}</div>` +
+          (b.items || []).map(it => `<div class="ck-item" style="cursor:default;padding:4px 8px;margin-bottom:3px;"><input type="checkbox" ${it.checked ? 'checked' : ''} disabled><span>${esc(it.text)}</span></div>`).join('');
+      } else if (b.type === 'image') {
+        bodyHtml += (b.img ? `<img src="${b.img}" style="max-width:100%;max-height:260px;border-radius:8px;display:block;margin-bottom:6px;">` : `<div class="dropzone" style="padding:12px;">画像未設定（鉛筆ボタンから追加）</div>`) +
+          `<div style="font-weight:900;font-size:13px;">${esc(b.title)}</div>` +
+          (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;">${esc(b.body)}</div>` : '');
+      } else if (b.img) {
+        bodyHtml += `<div class="step-with-img">
+          <div><div style="font-weight:900;font-size:13.5px;margin-bottom:2px;">${esc(b.title)}</div><div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div></div>
+          <div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div>
+        </div>`;
       } else {
-        if (b.type === 'image') {
-          bodyHtml = `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="写真のタイトル">
-            ${b.img ? imgBoxHtml : `<div class="dropzone" data-dz="${b.id}">${ico('upload', 'ico')}<span>ここに写真をドロップ・または Ctrl+V で貼付</span><label class="file-pick-lbl btn-sky">${ico('image', 'ico-sm')}<span>写真を選ぶ</span><input type="file" accept="image/*" data-fi="${b.id}"></label></div>`}
-            <input class="inp" value="${esc(b.body)}" data-bf="body" data-bid="${b.id}" placeholder="ひとことメモ（なくてもOK）">`;
-        } else if (b.type === 'checklist') {
-          bodyHtml = `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="チェック表のタイトル" style="font-weight:800;">
-            <div style="display:flex;flex-direction:column;gap:5px;">
-              ${(b.items || []).map((it, i) => `<div style="display:flex;gap:6px;align-items:center;">
-                <input class="inp" value="${esc(it.text)}" data-cki="${b.id}" data-ci="${i}" placeholder="確認すること">
-                <button type="button" class="btn-icon btn-danger" data-ckd="${b.id}" data-ci="${i}" aria-label="項目削除">${ico('trash', 'ico-sm')}</button>
-              </div>`).join('')}
-            </div>
-            <div><button type="button" class="btn-soft" data-cka="${b.id}">${ico('plus', 'ico-sm')}<span>項目を追加</span></button></div>`;
-        } else {
-          const textFields = `<div style="display:flex;flex-direction:column;gap:5px;">
-            <input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="見出し" style="font-weight:800;">
-            <textarea class="inp" data-bf="body" data-bid="${b.id}" placeholder="やること（写真はこの枠にドロップ・Ctrl+Vも可）">${esc(b.body)}</textarea>
-          </div>`;
-          bodyHtml = b.img ? `<div class="step-with-img">${textFields}${imgBoxHtml}</div>` : textFields;
-        }
+        bodyHtml += `<div style="font-weight:900;font-size:13.5px;margin-bottom:2px;">${esc(b.title)}</div>` +
+          (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div>` : '');
       }
 
-      const barHtml = isPrint
-        ? `<div class="pblock-bar no-print">
-            <span style="font-size:11px;color:#fff;font-weight:700;padding:0 4px;">移動</span>
-            ${movePageBtn}
-            <button type="button" data-bw="${b.id}">${b.width === 'half' ? '2列' : '全幅'}</button>
-            <button type="button" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''}>↓</button>
-          </div>`
-        : `<div class="pblock-bar no-print">
-            <span style="display:inline-flex;align-items:center;gap:6px;">
-              <button type="button" class="btn-icon" style="cursor:grab;" data-tip="ドラッグで移動">${ico('grip', 'ico-sm')}</button>
-              ${badge}
-            </span>
-            <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-              ${canAttachImg ? `<label class="file-pick-lbl" data-tip="このステップに写真を入れる">${ico('image', 'ico-sm')}<span>${b.img ? '写真変更' : '写真を入れる'}</span><input type="file" accept="image/*" data-fi="${b.id}"></label>` : ''}
-              ${movePageBtn}
-              <button type="button" class="btn-soft" data-bw="${b.id}" data-tip="印刷幅を切替">${b.width === 'half' ? '2列' : '全幅'}</button>
-              <button type="button" class="btn-icon" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
-              <button type="button" class="btn-icon" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
-              <button type="button" class="btn-icon btn-danger" data-del-b="${b.id}">${ico('trash', 'ico-sm')}</button>
-            </span>
-          </div>`;
-
-      return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} ${isPrint ? 'is-compact-print' : ''} ${ui.selectedBlockId === b.id ? 'is-selected' : ''}" draggable="true" data-bid="${b.id}" data-page="${pageNo}">
-        ${barHtml}
+      return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} is-compact-print" draggable="true" data-bid="${b.id}" data-page="${pageNo}" title="ドラッグで移動／ダブルクリックで編集">
+        <div class="pblock-bar no-print">
+          <button type="button" data-edit-b="${b.id}" aria-label="編集">${ico('edit', 'ico-sm')}<span>編集</span></button>
+          ${movePageBtn}
+          <button type="button" data-bw="${b.id}">${b.width === 'half' ? '2列' : '全幅'}</button>
+          <button type="button" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" data-del-b="${b.id}" aria-label="削除">${ico('trash', 'ico-sm')}</button>
+        </div>
         ${bodyHtml}
       </div>`;
     }
@@ -2483,11 +2754,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     const pagesHtml = pages.map(pageNo => {
       const pageItems = d.blocks.filter(b => (b.page || 1) === pageNo);
       return `<div class="a4-paper-frame" data-frame-page="${pageNo}">
-        <div class="a4-page-meta no-print" style="width:100%;max-width:${isPrint ? '920px' : (d.orientation === 'landscape' ? '1080px' : '820px')};">
-          <span>${pageNo} / ${pages.length} ページ目 ${isPrint ? '（実寸A4イメージ・ホバーで幅/移動）' : ''}</span>
+        <div class="a4-page-meta no-print" style="width:100%;max-width:920px;">
+          <span>${pageNo} / ${pages.length} ページ目（ホバーで編集・ドラッグで配置移動）</span>
           ${pages.length > 1 ? `<button type="button" class="btn-danger" style="min-height:26px;padding:0 10px;font-size:11px;" data-del-page="${pageNo}">このページを削除</button>` : ''}
         </div>
-        <div class="a4-paper ${d.orientation === 'landscape' ? 'is-landscape' : ''} ${isPrint ? 'is-real-a4' : ''}" data-paper-page="${pageNo}">
+        <div class="a4-paper is-real-a4 ${d.orientation === 'landscape' ? 'is-landscape' : ''}" data-paper-page="${pageNo}">
           ${pageNo === 1 ? `<div class="a4-head">
             <div>
               <div style="font-size:11px;color:var(--muted);font-weight:700;">${esc(getCat(d.catId).name)} / ${esc(d.sub || '一般')}</div>
@@ -2497,33 +2768,29 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           </div>` : `<div style="font-size:11px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line-soft);padding-bottom:6px;display:flex;justify-content:space-between;"><span>${esc(d.code)} ${esc(d.title)}</span><span>${pageNo} / ${pages.length}</span></div>`}
           <div class="a4-drop-zone ${pageItems.length === 0 ? 'is-empty' : ''}" data-page-drop="${pageNo}">
             ${pageItems.length === 0
-              ? `ここにブロックをドロップすると ${pageNo} ページ目に入ります`
+              ? `ここにブロックをドロップして ${pageNo} ページ目へ配置`
               : `<div class="block-grid">${pageItems.map((b, i) => renderBlockCard(b, pageNo, i, pageItems)).join('')}</div>`}
           </div>
-          ${isPrint ? `<div class="a4-limit-line">ここから下は A4 1枚からはみ出します → 「＋ ページ追加」して移動してください</div>` : ''}
-          ${isPrint ? `<div class="a4-foot"><span>${esc(d.title)}</span><span>${pageNo} / ${pages.length}</span></div>` : ''}
+          <div class="a4-limit-line">ここから下は A4 1枚からはみ出します → ページを追加して移動してください</div>
+          <div class="a4-foot"><span>${esc(d.title)}</span><span>${pageNo} / ${pages.length}</span></div>
         </div>
       </div>`;
     }).join('');
 
-    const subList = getSubList(d.catId);
     main.innerHTML = `<section class="panel" style="background:transparent;border:none;padding:0;gap:12px;">
       <div class="panel" style="padding:12px 14px;gap:10px;">
         <div class="builder-bar no-print">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" id="bBackBtn">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
-            <div class="view-seg">
-              <button type="button" class="${!isPrint ? 'active' : ''}" id="bEditBtn">1. 中身を書く</button>
-              <button type="button" class="${isPrint ? 'active' : ''}" id="bPrintModeBtn">2. 紙の見た目でならべる</button>
-            </div>
-            <button type="button" class="btn-soft" id="bOrientBtn">${d.orientation === 'landscape' ? 'A4よこ' : 'A4たて'}</button>
-            ${isPrint ? `<div class="view-seg" id="zoomSeg">
+            <button type="button" class="btn-soft" id="bEditMetaBtn">${ico('edit', 'ico-sm')}<span>基本情報・サムネ</span></button>
+            <button type="button" class="btn-soft" id="bOrientBtn">${d.orientation === 'landscape' ? 'A4横' : 'A4縦'}</button>
+            <div class="view-seg" id="zoomSeg">
               <button type="button" class="${ui.printZoom === 'fit' ? 'active' : ''}" data-z="fit">全体</button>
               <button type="button" class="${ui.printZoom === '0.75' ? 'active' : ''}" data-z="0.75">75%</button>
               <button type="button" class="${ui.printZoom === '1' ? 'active' : ''}" data-z="1">100%</button>
-            </div>` : ''}
+            </div>
             <button type="button" class="btn-soft" id="bAddPageBtn">＋ ページ追加</button>
-            <button type="button" id="bGuideBtn" data-tip="作り方のガイド">${ico('helpCircle', 'ico-sm')}<span>作り方</span></button>
+            <button type="button" id="bGuideBtn" data-tip="作り方のガイド">${ico('helpCircle', 'ico-sm')}<span>ガイド</span></button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn-blue" id="bSaveBtn">${ico('check', 'ico-sm')}<span>保存</span></button>
@@ -2531,101 +2798,43 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           </div>
         </div>
 
-        <div class="builder-meta-row no-print">
-          <div class="field"><label for="bmCode">コード(4桁)</label><input id="bmCode" class="inp num" value="${esc(d.code)}"></div>
-          <div class="field"><label for="bmTitle">タイトル</label><input id="bmTitle" class="inp" value="${esc(d.title)}"></div>
-          <div class="field"><span class="field-lbl">大カテゴリ</span><button type="button" class="btn-soft" id="bmCatBtn" style="justify-content:space-between;min-height:34px;border-radius:8px;"><span>${esc(getCat(d.catId).name)}</span>${ico('chevronDown', 'ico-sm')}</button></div>
-          <div class="field"><span class="field-lbl">小分類</span><button type="button" class="btn-soft" id="bmSubBtn" style="justify-content:space-between;min-height:34px;border-radius:8px;"><span>${esc(d.sub || '一般')}</span>${ico('chevronDown', 'ico-sm')}</button></div>
-        </div>
-
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <span style="font-size:11.5px;font-weight:800;color:var(--muted);">追加：</span>
           <button type="button" class="btn-sky" data-add-b="step">＋ ステップ</button>
           <button type="button" class="btn-soft" data-add-b="caution">＋ 注意</button>
           <button type="button" class="btn-soft" data-add-b="checklist">＋ チェック</button>
-          <button type="button" class="btn-soft" data-add-b="image">＋ 写真だけの枠</button>
-          <span style="font-size:11px;color:var(--muted);margin-left:auto;">※ 写真は「写真を入れる」／ドロップ／Ctrl+Vで入ります</span>
+          <button type="button" class="btn-soft" data-add-b="image">＋ 画像</button>
+          <span style="font-size:11px;color:var(--muted);margin-left:auto;">※ 各ブロックをホバー／ダブルクリックすると編集できます</span>
         </div>
       </div>
 
       <div class="a4-zoom-viewport" id="a4Viewport">${pagesHtml}</div>
     </section>`;
 
-    // リアルA4モード：ズーム倍率とはみ出し警告を実測適用
-    if (isPrint) {
-      const vp = document.getElementById('a4Viewport');
-      const availW = Math.max(320, (vp ? vp.clientWidth : 900) - 24);
-      main.querySelectorAll('.a4-paper.is-real-a4').forEach(paper => {
-        const baseW = d.orientation === 'landscape' ? 1123 : 794;
-        const limitH = d.orientation === 'landscape' ? 794 : 1123;
-        const scale = ui.printZoom === 'fit' ? Math.min(1, availW / baseW) : Number(ui.printZoom);
-        paper.style.transform = `scale(${scale})`;
-        const actualH = paper.scrollHeight;
-        paper.classList.toggle('is-overflow', actualH > limitH + 6);
-        const frame = paper.closest('.a4-paper-frame');
-        if (frame) {
-          frame.style.height = `${Math.ceil(actualH * scale) + 34}px`;
-        }
-      });
-      main.querySelectorAll('#zoomSeg button').forEach(b => {
-        b.addEventListener('click', () => { ui.printZoom = b.getAttribute('data-z'); render(); });
-      });
-    }
+    // 実寸A4ズームとはみ出し判定
+    const vp = document.getElementById('a4Viewport');
+    const availW = Math.max(320, (vp ? vp.clientWidth : 900) - 24);
+    main.querySelectorAll('.a4-paper.is-real-a4').forEach(paper => {
+      const baseW = d.orientation === 'landscape' ? 1123 : 794;
+      const limitH = d.orientation === 'landscape' ? 794 : 1123;
+      const scale = ui.printZoom === 'fit' ? Math.min(1, availW / baseW) : Number(ui.printZoom);
+      paper.style.transform = `scale(${scale})`;
+      const actualH = paper.scrollHeight;
+      paper.classList.toggle('is-overflow', actualH > limitH + 6);
+      const frame = paper.closest('.a4-paper-frame');
+      if (frame) frame.style.height = `${Math.ceil(actualH * scale) + 34}px`;
+    });
 
+    main.querySelectorAll('#zoomSeg button').forEach(b => {
+      b.addEventListener('click', () => { ui.printZoom = b.getAttribute('data-z'); render(); });
+    });
     document.getElementById('bBackBtn').addEventListener('click', () => { ui.mode = 'detail'; render(); });
-    document.getElementById('bEditBtn').addEventListener('click', () => { ui.builderMode = 'edit'; render(); });
-    document.getElementById('bPrintModeBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); });
+    document.getElementById('bEditMetaBtn').addEventListener('click', () => openCreateModal(d.catId, d));
     document.getElementById('bOrientBtn').addEventListener('click', () => { d.orientation = d.orientation === 'landscape' ? 'portrait' : 'landscape'; saveState(); render(); });
     document.getElementById('bAddPageBtn').addEventListener('click', () => { d.pageCount = (d.pageCount || 1) + 1; saveState(); render(); toast(`${d.pageCount}ページ目を追加しました`); });
     document.getElementById('bGuideBtn').addEventListener('click', openGuide);
-    document.getElementById('bmCode').addEventListener('input', e => { d.code = e.target.value; });
-    document.getElementById('bmTitle').addEventListener('input', e => { d.title = e.target.value; });
-    document.getElementById('bmCatBtn').addEventListener('click', () => {
-      openModal({
-        title: '大カテゴリを変更',
-        bodyHtml: `<div class="cat-modal-grid">${CATEGORIES.map(c => `<button type="button" class="cat-tile-btn ${d.catId === c.id ? 'active' : ''}" data-bmc="${c.id}"><span>${esc(c.name)}</span></button>`).join('')}</div>`,
-        buttons: [{ label: '閉じる' }]
-      });
-      document.querySelectorAll('[data-bmc]').forEach(b => {
-        b.addEventListener('click', () => {
-          d.catId = b.getAttribute('data-bmc');
-          const firstSub = getSubList(d.catId)[0];
-          d.sub = firstSub.name;
-          d.code = generateNextCode(d.catId, firstSub.code);
-          saveState(); closeModal(); render();
-        });
-      });
-    });
-    document.getElementById('bmSubBtn').addEventListener('click', () => {
-      openModal({
-        title: '小分類を選択・追加',
-        bodyHtml: `<div class="cat-modal-grid">${subList.map(s => `<button type="button" class="cat-tile-btn ${d.sub === s.name ? 'active' : ''}" data-bms="${esc(s.code)}" data-bmsn="${esc(s.name)}"><span>${esc(s.code)}: ${esc(s.name)}</span></button>`).join('')}</div>
-          <div style="display:flex;gap:6px;margin-top:8px;">
-            <input id="newSubInline" class="inp" placeholder="新しい小分類名を追加">
-            <button type="button" class="btn-blue" id="addSubInlineBtn">追加</button>
-          </div>`,
-        buttons: [{ label: '閉じる' }]
-      });
-      document.querySelectorAll('[data-bms]').forEach(b => {
-        b.addEventListener('click', () => {
-          d.sub = b.getAttribute('data-bmsn');
-          d.code = generateNextCode(d.catId, b.getAttribute('data-bms'));
-          saveState(); closeModal(); render();
-        });
-      });
-      document.getElementById('addSubInlineBtn').addEventListener('click', () => {
-        const name = document.getElementById('newSubInline').value.trim();
-        if (!name) return;
-        const list = getSubList(d.catId);
-        const nextCode = String(Math.min(9, list.length + 1));
-        list.push({ code: nextCode, name });
-        d.sub = name;
-        d.code = generateNextCode(d.catId, nextCode);
-        saveState(); closeModal(); render();
-      });
-    });
     document.getElementById('bSaveBtn').addEventListener('click', () => { d.updatedAt = todayStr(); saveState(); toast('保存しました'); render(); });
-    document.getElementById('bDoPrintBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); setTimeout(() => window.print(), 160); });
+    document.getElementById('bDoPrintBtn').addEventListener('click', () => window.print());
 
     main.querySelectorAll('[data-del-page]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2641,35 +2850,17 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     main.querySelectorAll('[data-add-b]').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-add-b');
-        const newB = { id: `b${Date.now()}`, type, page: d.pageCount || 1, title: type === 'caution' ? '気をつけること' : (type === 'checklist' ? 'チェックリスト' : '新しいステップ'), body: '', width: 'full', img: '', items: type === 'checklist' ? [{ text: '確認すること1', checked: false }] : [] };
+        const newB = { id: `b${Date.now()}`, type, page: d.pageCount || 1, title: type === 'caution' ? '注意事項' : (type === 'checklist' ? 'チェックリスト' : '新しいステップ'), body: '', width: 'full', img: '', items: type === 'checklist' ? [{ text: '確認項目1', checked: false }] : [] };
         d.blocks.push(newB);
-        ui.selectedBlockId = newB.id;
         saveState(); render();
+        openBlockEditModal(d, newB);
       });
     });
-    main.querySelectorAll('[data-bf]').forEach(el => {
-      el.addEventListener('focus', () => { ui.selectedBlockId = el.getAttribute('data-bid'); });
-      el.addEventListener('input', () => {
-        const b = d.blocks.find(x => x.id === el.getAttribute('data-bid'));
-        if (b) b[el.getAttribute('data-bf')] = el.value;
-      });
-    });
-    main.querySelectorAll('[data-cki]').forEach(el => {
-      el.addEventListener('input', () => {
-        const b = d.blocks.find(x => x.id === el.getAttribute('data-cki'));
-        if (b && b.items[el.getAttribute('data-ci')]) b.items[el.getAttribute('data-ci')].text = el.value;
-      });
-    });
-    main.querySelectorAll('[data-cka]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = d.blocks.find(x => x.id === btn.getAttribute('data-cka'));
-        if (b) { b.items = b.items || []; b.items.push({ text: '新しい確認項目', checked: false }); saveState(); render(); }
-      });
-    });
-    main.querySelectorAll('[data-ckd]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = d.blocks.find(x => x.id === btn.getAttribute('data-ckd'));
-        if (b) { b.items.splice(Number(btn.getAttribute('data-ci')), 1); saveState(); render(); }
+    main.querySelectorAll('[data-edit-b]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = d.blocks.find(x => x.id === btn.getAttribute('data-edit-b'));
+        if (b) openBlockEditModal(d, b);
       });
     });
     main.querySelectorAll('[data-bw]').forEach(btn => {
@@ -2683,7 +2874,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         const b = d.blocks.find(x => x.id === btn.getAttribute('data-move-page'));
         if (!b) return;
         openModal({
-          title: '何ページ目に移す？',
+          title: '配置ページを選択',
           bodyHtml: `<div class="opt-list">${pages.map(p => `<button type="button" class="opt-btn ${(b.page || 1) === p ? 'active' : ''}" data-mp="${p}"><span>${p} ページ目</span></button>`).join('')}</div>`,
           buttons: [{ label: '閉じる' }]
         });
@@ -2715,30 +2906,19 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         saveState(); render();
       });
     });
-    main.querySelectorAll('[data-rm-img]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = d.blocks.find(x => x.id === btn.getAttribute('data-rm-img'));
-        if (b) { b.img = ''; b.imgFileId = ''; b.imgDriveUrl = ''; saveState(); render(); }
-      });
-    });
-    main.querySelectorAll('input[type="file"][data-fi]').forEach(inp => {
-      inp.addEventListener('change', () => {
-        const f = inp.files && inp.files[0];
-        if (f) handleAttachImage(d, inp.getAttribute('data-fi'), f);
-        inp.value = '';
-      });
-    });
-    main.querySelectorAll('[data-dz]').forEach(z => {
-      z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('is-over'); });
-      z.addEventListener('dragleave', () => z.classList.remove('is-over'));
-      z.addEventListener('drop', e => {
-        e.preventDefault(); z.classList.remove('is-over');
-        const f = e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f && f.type.startsWith('image/')) handleAttachImage(d, z.getAttribute('data-dz'), f);
-      });
-    });
+
+    // D&D（移動先の前後にスライド隙間＆青インジケータ表示）
+    let dropPlacement = 'before';
+    const clearDropMarks = () => {
+      main.querySelectorAll('.pblock').forEach(c => c.classList.remove('drop-before', 'drop-after'));
+      main.querySelectorAll('.a4-drop-zone').forEach(z => z.classList.remove('is-page-over'));
+    };
+
     main.querySelectorAll('.pblock[draggable="true"]').forEach(card => {
-      card.addEventListener('click', () => { ui.selectedBlockId = card.getAttribute('data-bid'); });
+      card.addEventListener('dblclick', () => {
+        const b = d.blocks.find(x => x.id === card.getAttribute('data-bid'));
+        if (b) openBlockEditModal(d, b);
+      });
       card.addEventListener('dragstart', e => {
         ui.dragId = card.getAttribute('data-bid');
         card.classList.add('is-dragging');
@@ -2746,14 +2926,25 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       });
       card.addEventListener('dragend', () => {
         ui.dragId = null;
-        main.querySelectorAll('.pblock').forEach(c => c.classList.remove('is-dragging', 'is-over'));
-        main.querySelectorAll('.a4-drop-zone').forEach(z => z.classList.remove('is-page-over'));
+        main.querySelectorAll('.pblock').forEach(c => c.classList.remove('is-dragging'));
+        clearDropMarks();
       });
       card.addEventListener('dragover', e => {
         e.preventDefault();
-        if (ui.dragId && ui.dragId !== card.getAttribute('data-bid')) card.classList.add('is-over');
+        const tid = card.getAttribute('data-bid');
+        if (!ui.dragId || ui.dragId === tid) return;
+        clearDropMarks();
+        const rect = card.getBoundingClientRect();
+        const isHalf = card.classList.contains('is-half');
+        const before = isHalf
+          ? (e.clientX < rect.left + rect.width / 2)
+          : (e.clientY < rect.top + rect.height / 2);
+        dropPlacement = before ? 'before' : 'after';
+        card.classList.add(before ? 'drop-before' : 'drop-after');
       });
-      card.addEventListener('dragleave', () => card.classList.remove('is-over'));
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drop-before', 'drop-after');
+      });
       card.addEventListener('drop', e => {
         e.preventDefault();
         const imgFile = e.dataTransfer.files && e.dataTransfer.files[0];
@@ -2769,11 +2960,14 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         const targetPage = Number(card.getAttribute('data-page')) || 1;
         const [mv] = d.blocks.splice(fi, 1);
         mv.page = targetPage;
-        const ti = d.blocks.findIndex(x => x.id === tid);
+        let ti = d.blocks.findIndex(x => x.id === tid);
+        if (dropPlacement === 'after') ti += 1;
         d.blocks.splice(ti, 0, mv);
+        clearDropMarks();
         saveState(); render();
       });
     });
+
     main.querySelectorAll('[data-page-drop]').forEach(zone => {
       zone.addEventListener('dragover', e => { if (ui.dragId) { e.preventDefault(); zone.classList.add('is-page-over'); } });
       zone.addEventListener('dragleave', () => zone.classList.remove('is-page-over'));
@@ -2786,20 +2980,41 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         const [mv] = d.blocks.splice(fi, 1);
         mv.page = pg;
         d.blocks.push(mv);
+        clearDropMarks();
         saveState(); render();
       });
     });
   }
 
-  /* ===== 新規作成モーダル（大カテゴリ×小分類ボタン選択＋4桁コード自動採番） ===== */
-  function openCreateModal(defaultCatId) {
+  /* ===== 新規作成／既存編集 共通モーダル（サムネイル画像・Webアイコン24種対応） ===== */
+  function openCreateModal(defaultCatId, editDoc) {
     if (!canEdit()) { toast('編集権限がありません'); return; }
-    let kind = 'drive';
-    let catId = defaultCatId || ui.selectedCat || 'c1';
+    const isEdit = !!editDoc;
+    let kind = isEdit ? editDoc.kind : 'drive';
+    let catId = isEdit ? editDoc.catId : (defaultCatId || ui.selectedCat || 'c1');
     let subList = getSubList(catId);
-    let subCode = subList[0].code;
-    let subName = subList[0].name;
+    const matchedSub = isEdit ? subList.find(s => s.name === editDoc.sub) : null;
+    let subCode = matchedSub ? matchedSub.code : subList[0].code;
+    let subName = isEdit ? (editDoc.sub || subList[0].name) : subList[0].name;
     let stepTpl = 'basic3';
+
+    let thumbMode = (isEdit && editDoc.thumbData) ? 'image' : 'icon';
+    let thumbData = isEdit ? (editDoc.thumbData || '') : '';
+    let thumbIcon = (isEdit && editDoc.thumbIcon) ? editDoc.thumbIcon : getCat(catId).icon;
+    let thumbColor = (isEdit && editDoc.thumbColor) ? editDoc.thumbColor : getCat(catId).color;
+
+    function renderThumbPreview() {
+      const box = document.getElementById('mThumbPreview');
+      if (!box) return;
+      const c = getCat(catId);
+      const code = (document.getElementById('mCode') && document.getElementById('mCode').value) || '0000';
+      box.style.background = c.bg;
+      if (thumbMode === 'image' && thumbData) {
+        box.innerHTML = `<span class="code-pill">${esc(code)}</span><img src="${thumbData}" alt="">`;
+      } else {
+        box.innerHTML = `<span class="code-pill">${esc(code)}</span><span class="thumb-big-ico" style="color:${thumbColor};">${ico(thumbIcon)}</span><span class="thumb-code" style="color:${thumbColor};">${esc(code)}</span>`;
+      }
+    }
 
     function renderSubButtons() {
       subList = getSubList(catId);
@@ -2811,14 +3026,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       if (!box) return;
       box.innerHTML = subList.map(s => `<button type="button" class="${s.code === subCode ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-ms="${esc(s.code)}" data-msn="${esc(s.name)}">${esc(s.code)}: ${esc(s.name)}</button>`).join('')
         + `<button type="button" class="btn-soft" style="min-height:30px;font-size:11.5px;" id="mAddSubBtn">＋ 小分類を追加</button>`;
-      const codeInp = document.getElementById('mCode');
-      if (codeInp) codeInp.value = generateNextCode(catId, subCode);
-
+      if (!isEdit) {
+        const codeInp = document.getElementById('mCode');
+        if (codeInp) codeInp.value = generateNextCode(catId, subCode);
+      }
       box.querySelectorAll('[data-ms]').forEach(b => {
         b.addEventListener('click', () => {
           subCode = b.getAttribute('data-ms');
           subName = b.getAttribute('data-msn');
           renderSubButtons();
+          renderThumbPreview();
         });
       });
       document.getElementById('mAddSubBtn').addEventListener('click', () => {
@@ -2829,13 +3046,13 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     }
 
     openModal({
-      title: '新規作成',
+      title: isEdit ? '資料を編集' : '新規作成',
       bodyHtml: `
-        <div class="tab-row" id="kindTabs">
-          <button type="button" class="active" data-k="drive">Drive原本</button>
-          <button type="button" data-k="step">ステップ手順</button>
-          <button type="button" data-k="html">HTML / CSS</button>
-        </div>
+        ${!isEdit ? `<div class="tab-row" id="kindTabs">
+          <button type="button" class="${kind === 'drive' ? 'active' : ''}" data-k="drive">Drive原本</button>
+          <button type="button" class="${kind === 'step' ? 'active' : ''}" data-k="step">ステップ手順</button>
+          <button type="button" class="${kind === 'html' ? 'active' : ''}" data-k="html">HTML / CSS</button>
+        </div>` : ''}
         <div class="field"><span class="field-lbl">大カテゴリ（コード1桁目）</span>
           <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mCatBtns">
             ${CATEGORIES.map(c => `<button type="button" class="${c.id === catId ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-mc="${c.id}">${esc(c.name)}</button>`).join('')}
@@ -2844,52 +3061,100 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         <div class="field"><span class="field-lbl">小分類（コード2桁目）</span>
           <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mSubBtns"></div>
           <div id="mNewSubRow" class="hidden" style="display:flex;gap:6px;margin-top:6px;">
-            <input id="mNewSubName" class="inp" placeholder="新しい小分類名（例: クレーム対応）">
+            <input id="mNewSubName" class="inp" placeholder="新しい小分類名を追加">
             <button type="button" class="btn-blue" id="mSaveSubBtn">追加</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:112px 1fr;gap:8px;">
-          <div class="field"><label for="mCode">コード（自動）</label><input id="mCode" class="inp num" value="${generateNextCode(catId, subCode)}"></div>
-          <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" placeholder="例: 初回受付マニュアル"></div>
+          <div class="field"><label for="mCode">コード（4桁）</label><input id="mCode" class="inp num" value="${isEdit ? esc(editDoc.code) : generateNextCode(catId, subCode)}"></div>
+          <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" value="${isEdit ? esc(editDoc.title) : ''}" placeholder="例: 初回受付マニュアル"></div>
         </div>
-        <div class="field" id="mDriveField"><label for="mUrl">Google Drive URL / ID</label><input id="mUrl" class="inp" placeholder="https://docs.google.com/..."></div>
-        <div class="field hidden" id="mStepField">
+        <div class="field ${kind !== 'drive' ? 'hidden' : ''}" id="mDriveField"><label for="mUrl">Google Drive URL / ID</label><input id="mUrl" class="inp" value="${isEdit ? esc(editDoc.url) : ''}" placeholder="https://docs.google.com/..."></div>
+        ${!isEdit ? `<div class="field ${kind !== 'step' ? 'hidden' : ''}" id="mStepField">
           <span class="field-lbl">テンプレートから始める</span>
           <div class="tpl-grid" id="mStepTpls">
             <button type="button" class="tpl-btn active" data-tpl="basic3"><span>基本3ステップ</span><small>準備 → 作業 → 完了確認</small></button>
-            <button type="button" class="tpl-btn" data-tpl="check"><span>チェック表つき</span><small>手順 ＋ 注意 ＋ 確認項目</small></button>
+            <button type="button" class="tpl-btn" data-tpl="check"><span>チェックリスト付き</span><small>手順 ＋ 注意 ＋ 確認項目</small></button>
             <button type="button" class="tpl-btn" data-tpl="poster2"><span>A4・2列ポスター</span><small>左右2列 ＋ 画像 ＋ 注意</small></button>
-            <button type="button" class="tpl-btn" data-tpl="blank"><span>空白から作る</span><small>手順1のみ</small></button>
+            <button type="button" class="tpl-btn" data-tpl="blank"><span>空白から作成</span><small>手順1のみ</small></button>
+          </div>
+        </div>` : ''}
+        <div class="field ${kind !== 'html' ? 'hidden' : ''}" id="mHtmlField"><label for="mHtml">HTML / CSSソース</label><textarea id="mHtml" class="inp" placeholder="AI出力のHTML/CSSを貼り付け">${isEdit ? esc(editDoc.html) : ''}</textarea></div>
+
+        <div class="field">
+          <span class="field-lbl">サムネイル（画像またはWebアイコン）</span>
+          <div class="thumb" id="mThumbPreview" style="border-radius:10px;height:110px;"></div>
+          <div class="tab-row" id="mThumbTabs" style="margin-top:4px;">
+            <button type="button" class="${thumbMode === 'icon' ? 'active' : ''}" data-tm="icon">Webアイコン</button>
+            <button type="button" class="${thumbMode === 'image' ? 'active' : ''}" data-tm="image">画像をアップロード</button>
+          </div>
+          <div id="mThumbIconPane" class="${thumbMode !== 'icon' ? 'hidden' : ''}" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+            <div class="icon-pick-grid" id="mIconGrid">
+              ${THUMB_ICON_KEYS.map(k => `<button type="button" class="icon-pick-btn ${thumbIcon === k ? 'active' : ''}" data-ti="${k}" title="${k}">${ico(k, 'ico')}</button>`).join('')}
+            </div>
+            <div class="swatch-row" id="mSwatchRow">
+              ${THUMB_SWATCHES.map(col => `<button type="button" class="swatch-btn ${thumbColor === col ? 'active' : ''}" style="background:${col};" data-tc="${col}" aria-label="${col}"></button>`).join('')}
+            </div>
+          </div>
+          <div id="mThumbImgPane" class="${thumbMode !== 'image' ? 'hidden' : ''}" style="margin-top:6px;">
+            <div class="dropzone" id="mThumbDrop" style="padding:12px;">
+              <span>画像をドロップ / Ctrl+Vで貼付</span>
+              <div style="display:flex;gap:6px;">
+                <label class="file-pick-lbl btn-sky">${ico('image', 'ico-sm')}<span>画像を選択</span><input type="file" accept="image/*" id="mThumbFile"></label>
+                ${thumbData ? `<button type="button" class="btn-soft" id="mThumbClear">画像をクリア</button>` : ''}
+              </div>
+            </div>
           </div>
         </div>
-        <div class="field hidden" id="mHtmlField"><label for="mHtml">HTML / CSSソース</label><textarea id="mHtml" class="inp" placeholder="AI出力のHTML/CSSを貼り付け"></textarea></div>
       `,
       buttons: [
+        ...(isEdit ? [{ label: editDoc.archived ? '復元' : 'アーカイブ', onClick: () => {
+          editDoc.archived = !editDoc.archived;
+          saveState(); render(); toast(editDoc.archived ? 'アーカイブしました' : '復元しました');
+        }}] : []),
         { label: 'キャンセル' },
-        { label: '作成', cls: 'btn-dark', onClick: () => {
+        { label: isEdit ? '保存' : '作成', cls: 'btn-dark', onClick: () => {
           const title = document.getElementById('mTitle').value.trim();
           const code = document.getElementById('mCode').value.trim() || generateNextCode(catId, subCode);
           if (!title) { toast('タイトルを入力してください'); return false; }
-          const doc = {
-            id: `d${Date.now()}`, code, title, catId, sub: subName, kind,
-            owner: '管理者', updatedAt: todayStr(), archived: false,
-            orientation: stepTpl === 'poster2' ? 'landscape' : 'portrait',
-            pageCount: 1,
-            url: kind === 'drive' ? document.getElementById('mUrl').value.trim() : '',
-            html: kind === 'html' ? sanitizeHtml(document.getElementById('mHtml').value) : '',
-            blocks: kind === 'step' ? buildStepTemplateBlocks(stepTpl) : []
-          };
-          state.docs.push(doc);
-          saveState();
-          toast('作成しました');
-          if (kind === 'step') { ui.activeDocId = doc.id; ui.mode = 'builder'; ui.builderMode = 'edit'; }
-          render();
+          if (isEdit) {
+            editDoc.code = code;
+            editDoc.title = title;
+            editDoc.catId = catId;
+            editDoc.sub = subName;
+            editDoc.updatedAt = todayStr();
+            if (kind === 'drive') editDoc.url = document.getElementById('mUrl').value.trim();
+            if (kind === 'html') editDoc.html = sanitizeHtml(document.getElementById('mHtml').value);
+            editDoc.thumbIcon = thumbIcon;
+            editDoc.thumbColor = thumbColor;
+            editDoc.thumbData = thumbMode === 'image' ? thumbData : '';
+            saveState(); render(); toast('変更を保存しました');
+          } else {
+            const doc = {
+              id: `d${Date.now()}`, code, title, catId, sub: subName, kind,
+              owner: '管理者', updatedAt: todayStr(), archived: false,
+              orientation: stepTpl === 'poster2' ? 'landscape' : 'portrait',
+              pageCount: 1,
+              thumbIcon, thumbColor,
+              thumbData: thumbMode === 'image' ? thumbData : '',
+              url: kind === 'drive' ? document.getElementById('mUrl').value.trim() : '',
+              html: kind === 'html' ? sanitizeHtml(document.getElementById('mHtml').value) : '',
+              blocks: kind === 'step' ? buildStepTemplateBlocks(stepTpl) : []
+            };
+            state.docs.push(doc);
+            saveState();
+            toast('作成しました');
+            if (kind === 'step') { ui.activeDocId = doc.id; ui.mode = 'builder'; }
+            render();
+          }
         }}
       ]
     });
 
     renderSubButtons();
+    renderThumbPreview();
 
+    document.getElementById('mCode').addEventListener('input', renderThumbPreview);
     document.getElementById('mSaveSubBtn').addEventListener('click', () => {
       const name = document.getElementById('mNewSubName').value.trim();
       if (!name) return;
@@ -2902,6 +3167,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       document.getElementById('mNewSubRow').classList.add('hidden');
       saveState();
       renderSubButtons();
+      renderThumbPreview();
       toast(`小分類「${nextCode}: ${name}」を追加しました`);
     });
 
@@ -2910,7 +3176,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         kind = b.getAttribute('data-k');
         document.querySelectorAll('#kindTabs button').forEach(x => x.classList.toggle('active', x === b));
         document.getElementById('mDriveField').classList.toggle('hidden', kind !== 'drive');
-        document.getElementById('mStepField').classList.toggle('hidden', kind !== 'step');
+        const sf = document.getElementById('mStepField');
+        if (sf) sf.classList.toggle('hidden', kind !== 'step');
         document.getElementById('mHtmlField').classList.toggle('hidden', kind !== 'html');
       });
     });
@@ -2923,14 +3190,75 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.querySelectorAll('#mCatBtns button').forEach(b => {
       b.addEventListener('click', () => {
         catId = b.getAttribute('data-mc');
+        if (!isEdit) thumbColor = getCat(catId).color;
         document.querySelectorAll('#mCatBtns button').forEach(x => {
           x.classList.toggle('btn-sky', x === b);
           x.classList.toggle('btn-soft', x !== b);
         });
         subCode = '';
         renderSubButtons();
+        renderThumbPreview();
       });
     });
+    document.querySelectorAll('#mThumbTabs button').forEach(b => {
+      b.addEventListener('click', () => {
+        thumbMode = b.getAttribute('data-tm');
+        document.querySelectorAll('#mThumbTabs button').forEach(x => x.classList.toggle('active', x === b));
+        document.getElementById('mThumbIconPane').classList.toggle('hidden', thumbMode !== 'icon');
+        document.getElementById('mThumbImgPane').classList.toggle('hidden', thumbMode !== 'image');
+        renderThumbPreview();
+      });
+    });
+    document.querySelectorAll('#mIconGrid button').forEach(b => {
+      b.addEventListener('click', () => {
+        thumbIcon = b.getAttribute('data-ti');
+        thumbMode = 'icon';
+        document.querySelectorAll('#mIconGrid button').forEach(x => x.classList.toggle('active', x === b));
+        renderThumbPreview();
+      });
+    });
+    document.querySelectorAll('#mSwatchRow button').forEach(b => {
+      b.addEventListener('click', () => {
+        thumbColor = b.getAttribute('data-tc');
+        document.querySelectorAll('#mSwatchRow button').forEach(x => x.classList.toggle('active', x === b));
+        renderThumbPreview();
+      });
+    });
+
+    const handleThumbFile = file => {
+      if (!file || !file.type.startsWith('image/')) return;
+      toast('サムネイルを処理中...');
+      compressImageToDataUrl(file, 640, 0.8).then(dataUrl => {
+        thumbData = dataUrl;
+        thumbMode = 'image';
+        renderThumbPreview();
+        if (IS_GAS) {
+          google.script.run
+            .withSuccessHandler(res => {
+              thumbData = res.previewUrl || dataUrl;
+              renderThumbPreview();
+              toast('サムネイルをDriveに共有保存しました');
+            })
+            .withFailureHandler(() => { toast('Drive保存に失敗（画面内保持）'); })
+            .uploadStepImage(dataUrl, `thumb_${Date.now()}.jpg`);
+        }
+      });
+    };
+    const tf = document.getElementById('mThumbFile');
+    if (tf) tf.addEventListener('change', () => { if (tf.files && tf.files[0]) handleThumbFile(tf.files[0]); });
+    const tc = document.getElementById('mThumbClear');
+    if (tc) tc.addEventListener('click', () => { thumbData = ''; thumbMode = 'icon'; renderThumbPreview(); });
+    const td = document.getElementById('mThumbDrop');
+    if (td) {
+      td.addEventListener('dragover', e => { e.preventDefault(); td.classList.add('is-over'); });
+      td.addEventListener('dragleave', () => td.classList.remove('is-over'));
+      td.addEventListener('drop', e => {
+        e.preventDefault(); td.classList.remove('is-over');
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleThumbFile(f);
+      });
+    }
+    ui.activePasteHandler = handleThumbFile;
   }
 
   /* ===== 設定・表示マスターモーダル ===== */
@@ -3111,23 +3439,23 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
   function openGuide() {
     openModal({
-      title: '説明書のかんたんな作り方',
+      title: 'マニュアル作成・操作ガイド',
       bodyHtml: `
         <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--sub);line-height:1.6;">
-          <div class="field-lbl" style="color:var(--text);">手順書は4つで完成します</div>
+          <div class="field-lbl" style="color:var(--text);">ステップ手順書の作成手順</div>
           <div class="flow-mini">
-            <div class="flow-mini-card"><strong>1. つくる</strong><span>右上の「新規作成」→「ステップ手順」を押して、はじめの形をえらびます。</span></div>
-            <div class="flow-mini-card"><strong>2. 書く・写真</strong><span>やることを見出しと文で書きます。写真はボタン・ドラッグ・Ctrl+Vで入れられます。</span></div>
-            <div class="flow-mini-card"><strong>3. 紙でならべる</strong><span>「紙の見た目でならべる」でA4の紙を見ながら動かします。赤い線が出たら次のページへ移します。</span></div>
-            <div class="flow-mini-card"><strong>4. 保存・印刷</strong><span>「保存」を押してから「印刷・PDF」を押すと、見たままの紙で出せます。</span></div>
+            <div class="flow-mini-card"><strong>1. 新規作成</strong><span>「新規作成」から種類とテンプレート、サムネイルを選択します。</span></div>
+            <div class="flow-mini-card"><strong>2. 紙面で編集</strong><span>ブロックをホバーし「編集」（またはダブルクリック）で文字・画像を変更します。</span></div>
+            <div class="flow-mini-card"><strong>3. 配置調整</strong><span>ドラッグ＆ドロップで位置やページを変更します。赤点線が出たら次ページへ移動します。</span></div>
+            <div class="flow-mini-card"><strong>4. 保存・印刷</strong><span>「保存」後、「印刷・PDF」から表示どおりのレイアウトで出力します。</span></div>
           </div>
           <div style="height:1px;background:var(--line-soft);"></div>
-          <div><strong>写真はどうなる？</strong>：入れた写真はGoogleドライブに自動でしまわれ、みんなが見られるURLでつながります。</div>
-          <div><strong>4けたの番号</strong>：1つめ＝大きなグループ、2つめ＝小さなグループ、うしろ2つ＝じゅんばんの番号です。</div>
-          <div><strong>原本リンク</strong>：Googleドライブの文書や表は、URLをつなぐだけで元のファイルが直るとこちらも最新になります。</div>
-          <div><strong>文字の大きさ</strong>：右上の歯車ボタンから、カードの文字サイズや高さを変えられます。</div>
+          <div><strong>画像・サムネイル</strong>：選択・ドラッグ・Ctrl+Vで追加でき、Google Driveへ自動で共有保存されます。画像がない場合は24種のWebアイコンと色を設定できます。</div>
+          <div><strong>4桁コード</strong>：1桁目＝大カテゴリ、2桁目＝小分類、下2桁＝連番で自動採番されます。</div>
+          <div><strong>原本リンク</strong>：Google Drive上の元ファイルと連動し、元を更新すると最新内容を参照できます。</div>
+          <div><strong>既存資料の編集</strong>：カードのホバーボタンまたは詳細画面から、編集・アーカイブ・復元が行えます。</div>
         </div>`,
-      buttons: [{ label: 'わかった！', cls: 'btn-dark' }]
+      buttons: [{ label: '閉じる', cls: 'btn-dark' }]
     });
   }
 
@@ -3260,19 +3588,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   document.getElementById('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') closeModal(); });
 
-  // クリップボード画像貼り付け（Ctrl+V / Cmd+V）
+  // クリップボード画像貼り付け（モーダル編集時に対応）
   document.addEventListener('paste', e => {
-    if (ui.mode !== 'builder' || ui.builderMode !== 'edit') return;
+    const backdrop = document.getElementById('backdrop');
+    if (backdrop.classList.contains('hidden') || !ui.activePasteHandler) return;
     const items = (e.clipboardData && e.clipboardData.items) || [];
     for (let i = 0; i < items.length; i++) {
       if (items[i].type && items[i].type.indexOf('image/') === 0) {
         const file = items[i].getAsFile();
-        const doc = state.docs.find(x => x.id === ui.activeDocId);
-        if (doc && doc.blocks.length > 0 && file) {
-          const targetId = ui.selectedBlockId && doc.blocks.some(b => b.id === ui.selectedBlockId)
-            ? ui.selectedBlockId
-            : doc.blocks[doc.blocks.length - 1].id;
-          handleAttachImage(doc, targetId, file);
+        if (file) {
+          ui.activePasteHandler(file);
           e.preventDefault();
         }
         break;
