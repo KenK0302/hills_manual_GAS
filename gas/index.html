@@ -834,17 +834,19 @@ button.btn-icon {
 
 .html-frame {
   width: 100%;
-  min-height: 360px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: #ffffff;
+  min-height: 80px;
+  height: 120px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: block;
 }
 
-/* ステップビルダー */
+/* ステップビルダー（コンパクト設計） */
 .builder-bar {
   background: var(--well);
   border-radius: var(--r-card);
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -855,48 +857,134 @@ button.btn-icon {
 .block-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .pblock {
   grid-column: span 2;
   background: #f8fafc;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  padding: 14px;
+  border: 1px solid #edf2f7;
+  border-radius: 10px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 .pblock.is-half { grid-column: span 1; }
 .pblock.is-caution { background: #fffbeb; border-color: #fde68a; }
-.pblock.is-break {
-  background: #fdf2f8;
-  border: 1px dashed #f9a8d4;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px;
-}
-.pblock.is-dragging { opacity: .55; border-color: var(--blue); }
+.pblock.is-dragging { opacity: .5; border-color: var(--blue); }
 .pblock.is-over { border-color: var(--blue); background: #eff6ff; }
+.pblock.is-compact-print {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 10px 12px;
+  cursor: grab;
+}
+.pblock.is-compact-print.is-caution {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.step-with-img {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 38%);
+  gap: 10px;
+  align-items: start;
+}
+.step-img-box {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+.step-img-box img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  display: block;
+}
+.step-img-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+}
+.step-img-tools button {
+  min-height: 26px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  background: rgba(15, 23, 42, .72);
+  color: #ffffff;
+}
+.step-img-tools button:hover { background: rgba(15, 23, 42, .9); }
 
 .pblock-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
+}
+.pblock-bar button {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.pblock-bar button.btn-icon {
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
 }
 
 .step-badge {
   background: var(--text);
   color: #ffffff;
   font-family: var(--font-num);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   border-radius: 6px;
-  padding: 2px 8px;
+  padding: 1px 7px;
+  line-height: 1.4;
+}
+
+.a4-pages-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.a4-page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.a4-drop-zone {
+  min-height: 54px;
+  border-radius: 10px;
+  transition: background-color 120ms ease;
+}
+.a4-drop-zone.is-empty {
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.a4-drop-zone.is-page-over {
+  background: #eff6ff;
+  outline: 2px dashed var(--blue);
+  outline-offset: 2px;
 }
 
 .field {
@@ -914,12 +1002,16 @@ button.btn-icon {
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: #ffffff;
-  padding: 8px 12px;
+  padding: 6px 10px;
   font-size: 13px;
-  min-height: 38px;
+  min-height: 34px;
 }
-textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
+textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .inp:focus { border-color: var(--blue); outline: none; }
+
+@media (max-width: 720px) {
+  .step-with-img { grid-template-columns: minmax(0, 1fr); }
+}
 
 .dropzone {
   border: 2px dashed #cbd5e1;
@@ -1276,9 +1368,18 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
   body { background: #ffffff; }
   .workspace { display: block; }
   .main { padding: 0; }
-  .cat-panel, .panel { border: 1px solid #cbd5e1; break-inside: avoid; }
-  .pblock { break-inside: avoid; }
-  .pblock.is-break { display: block; height: 0; border: none; padding: 0; visibility: hidden; page-break-after: always; break-after: page; }
+  .cat-panel, .panel { border: none; padding: 0; break-inside: auto; }
+  .a4-paper {
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    page-break-after: always;
+    break-after: page;
+  }
+  .a4-paper:last-child { page-break-after: auto; break-after: auto; }
+  .pblock { break-inside: avoid; page-break-inside: avoid; }
+  .step-img-tools { display: none !important; }
   .inp, textarea.inp { border: none; padding: 0; }
 }
 </style>
@@ -1302,7 +1403,7 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
       </button>
     </div>
     <button class="btn-icon" id="codeSearchBtn" type="button" aria-label="コード検索" data-tip="4桁コードで開く">
-      <span data-ico="hash"></span>
+      <span data-ico="calculator"></span>
     </button>
     <button class="btn-icon btn-archive" id="archiveToggleBtn" type="button" aria-label="アーカイブ表示" data-tip="アーカイブ表示">
       <span data-ico="archive"></span>
@@ -1367,7 +1468,7 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
       <span id="totalBadge" class="total-pill num">全 0 件</span>
     </div>
 
-    <div class="role-chip" id="roleChip" title="設定から権限切替できます">
+    <div class="role-chip hidden" id="roleChip" title="設定から権限切替できます">
       <span style="display:inline-flex;align-items:center;gap:6px;">
         <span class="role-dot" id="roleDot"></span>
         <span id="roleLabel">編集者モード</span>
@@ -1405,6 +1506,7 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     helpCircle: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+    calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/>',
     archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/>',
     plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
@@ -1479,12 +1581,49 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     thumbH: 112
   };
 
+  const DEFAULT_SUB_CATS = {
+    c1: [{ code: '1', name: '予約フロー' }, { code: '2', name: '注意事項' }, { code: '3', name: 'システム' }],
+    c2: [{ code: '1', name: '初診問診票' }, { code: '2', name: 'カルテ' }, { code: '3', name: '術後説明' }],
+    c3: [{ code: '1', name: '同意書' }, { code: '2', name: '契約書' }, { code: '3', name: '見積書' }],
+    c4: [{ code: '1', name: 'レジ・売上' }, { code: '2', name: '未収・振込' }],
+    c5: [{ code: '1', name: '事務全般' }],
+    c6: [{ code: '1', name: '棚卸し' }, { code: '2', name: '発注' }],
+    c7: [{ code: '1', name: 'OP介助' }, { code: '2', name: '術後説明' }],
+    c8: [{ code: '1', name: '投稿運用' }],
+    c9: [{ code: '1', name: '研修' }, { code: '2', name: '旧版' }]
+  };
+
+  function getCatNum(catId) {
+    return String(catId || 'c1').replace(/\D/g, '') || '1';
+  }
+
+  function getSubList(catId) {
+    if (!state.subCategories) state.subCategories = JSON.parse(JSON.stringify(DEFAULT_SUB_CATS));
+    if (!state.subCategories[catId] || state.subCategories[catId].length === 0) {
+      state.subCategories[catId] = [{ code: '1', name: '一般' }];
+    }
+    return state.subCategories[catId];
+  }
+
+  function generateNextCode(catId, subCode) {
+    const prefix = `${getCatNum(catId)}${subCode || '1'}`;
+    let maxSeq = 0;
+    state.docs.forEach(d => {
+      if (String(d.code || '').startsWith(prefix) && /^\d{4}$/.test(d.code)) {
+        const seq = Number(d.code.slice(2));
+        if (seq > maxSeq) maxSeq = seq;
+      }
+    });
+    return `${prefix}${String(maxSeq + 1).padStart(2, '0')}`;
+  }
+
   function seedState() {
     return {
       isEditor: true, // 特定ユーザー判定（GAS接続時はサーバ判定）
       editors: ['admin@example.com'],
       lastSync: '2026-12-30 18:30',
       uiMaster: Object.assign({}, DEFAULT_UI_MASTER),
+      subCategories: JSON.parse(JSON.stringify(DEFAULT_SUB_CATS)),
       docs: [
         { id: 'd1', code: '1101', title: 'WEB予約受付・確定対応マニュアル', catId: 'c1', sub: '予約フロー', kind: 'drive', owner: '管理者', updatedAt: '2026-09-23', url: 'https://docs.google.com/document/d/demo1101/edit', archived: false, html: '', blocks: [] },
         { id: 'd2', code: '1102', title: '電話予約・変更・キャンセル受付手順書', catId: 'c1', sub: '予約フロー', kind: 'step', owner: '管理者', updatedAt: '2026-08-28', url: '', archived: false, html: '', blocks: [
@@ -1535,6 +1674,7 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
       if (r) {
         const parsed = JSON.parse(r);
         parsed.uiMaster = Object.assign({}, DEFAULT_UI_MASTER, parsed.uiMaster || {});
+        if (!parsed.subCategories) parsed.subCategories = JSON.parse(JSON.stringify(DEFAULT_SUB_CATS));
         return parsed;
       }
     } catch (e) {}
@@ -1823,21 +1963,35 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 
     let content = '';
     if (d.kind === 'step') {
+      const pages = normalizePages(d);
       let stepNo = 0;
-      content = `<div class="block-grid">${(d.blocks || []).map(b => {
-        if (b.type === 'pagebreak') return `<div class="pblock is-break"><span style="color:#be123c;font-weight:800;">改ページ</span></div>`;
-        if (b.type === 'step') stepNo++;
-        const inner = b.type === 'checklist'
-          ? (b.items || []).map((it, i) => `<label class="ck-item ${it.checked ? 'done' : ''}"><input type="checkbox" ${it.checked ? 'checked' : ''} data-dck="${b.id}" data-i="${i}"><span>${esc(it.text)}</span></label>`).join('')
-          : (b.type === 'image' && b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>`);
-        return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}">
-          <div>${b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : (b.type === 'caution' ? `<span class="count-chip" style="color:#b45309;background:#fef3c7;">注意</span>` : `<span class="count-chip">${b.type === 'checklist' ? 'チェック' : '画像'}</span>`)}</div>
-          <div style="font-size:15px;font-weight:900;">${esc(b.title)}</div>
-          ${inner}
+      content = `<div class="a4-pages-wrap">${pages.map(pg => {
+        const items = d.blocks.filter(b => (b.page || 1) === pg);
+        return `<div class="a4-paper ${d.orientation === 'landscape' ? 'is-landscape' : ''}">
+          ${pages.length > 1 ? `<div class="a4-page-meta"><span>${pg} / ${pages.length} ページ</span></div>` : ''}
+          <div class="block-grid">${items.map(b => {
+            if (b.type === 'step') stepNo++;
+            const badge = b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : (b.type === 'caution' ? `<span class="count-chip" style="color:#b45309;background:#fef3c7;">注意</span>` : `<span class="count-chip">${b.type === 'checklist' ? 'チェック' : '画像'}</span>`);
+            let inner = '';
+            if (b.type === 'checklist') {
+              inner = (b.items || []).map((it, i) => `<label class="ck-item ${it.checked ? 'done' : ''}"><input type="checkbox" ${it.checked ? 'checked' : ''} data-dck="${b.id}" data-i="${i}"><span>${esc(it.text)}</span></label>`).join('');
+            } else if (b.type === 'image') {
+              inner = (b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : '') + (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>` : '');
+            } else if (b.img) {
+              inner = `<div class="step-with-img"><div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div><div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div></div>`;
+            } else {
+              inner = `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>`;
+            }
+            return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}">
+              <div>${badge}</div>
+              <div style="font-size:14.5px;font-weight:900;">${esc(b.title)}</div>
+              ${inner}
+            </div>`;
+          }).join('')}</div>
         </div>`;
       }).join('')}</div>`;
     } else if (d.kind === 'html') {
-      content = `<iframe class="html-frame" sandbox="allow-same-origin" title="HTMLプレビュー"></iframe>`;
+      content = `<iframe class="html-frame" sandbox="allow-same-origin" scrolling="no" title="HTML表示"></iframe>`;
     } else {
       content = `<div class="origin-bar">
         <div>
@@ -1874,7 +2028,15 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 
     if (d.kind === 'html') {
       const f = main.querySelector('iframe.html-frame');
-      if (f) f.srcdoc = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"></head><body>${sanitizeHtml(d.html)}</body></html>`;
+      if (f) {
+        f.addEventListener('load', () => {
+          try {
+            const h = f.contentWindow.document.body.scrollHeight;
+            f.style.height = `${Math.max(48, h + 8)}px`;
+          } catch (e) {}
+        });
+        f.srcdoc = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:#0f172a;line-height:1.65;}</style></head><body>${sanitizeHtml(d.html)}</body></html>`;
+      }
     }
 
     document.getElementById('backCatalogBtn').addEventListener('click', () => { ui.mode = 'catalog'; render(); });
@@ -1920,21 +2082,43 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     });
   }
 
-  /* ===== ステップ手順書ビルダー・印刷配置 ===== */
+  /* ===== ページ割りユーティリティ（pagebreak互換変換） ===== */
+  function normalizePages(d) {
+    if (!Array.isArray(d.blocks)) d.blocks = [];
+    let currentPage = 1;
+    const cleaned = [];
+    d.blocks.forEach(b => {
+      if (b.type === 'pagebreak') {
+        currentPage++;
+        return;
+      }
+      if (!b.page || b.page < 1) b.page = currentPage;
+      cleaned.push(b);
+    });
+    d.blocks = cleaned;
+    const maxBlockPage = d.blocks.reduce((mx, b) => Math.max(mx, b.page || 1), 1);
+    const total = Math.max(1, d.pageCount || 1, maxBlockPage);
+    d.pageCount = total;
+    const pages = [];
+    for (let p = 1; p <= total; p++) pages.push(p);
+    return pages;
+  }
+
+  /* ===== ステップ手順書ビルダー・ページ別印刷配置 ===== */
   function buildStepTemplateBlocks(tplKey) {
     const ts = Date.now();
     if (tplKey === 'basic3') {
       return [
-        { id: `b${ts}1`, type: 'step', title: '準備するもの・前提確認', body: '開始前に確認する内容を書きます。', width: 'full', img: '', items: [] },
-        { id: `b${ts}2`, type: 'step', title: 'メイン作業を実行する', body: '具体的な操作手順を簡潔に書きます。', width: 'full', img: '', items: [] },
-        { id: `b${ts}3`, type: 'step', title: '完了確認・記録', body: '問題がないか確認して記録を残します。', width: 'full', img: '', items: [] }
+        { id: `b${ts}1`, type: 'step', page: 1, title: '準備するもの・前提確認', body: '開始前に確認する内容を書きます。', width: 'full', img: '', items: [] },
+        { id: `b${ts}2`, type: 'step', page: 1, title: 'メイン作業を実行する', body: '具体的な操作手順を簡潔に書きます。', width: 'full', img: '', items: [] },
+        { id: `b${ts}3`, type: 'step', page: 1, title: '完了確認・記録', body: '問題がないか確認して記録を残します。', width: 'full', img: '', items: [] }
       ];
     }
     if (tplKey === 'check') {
       return [
-        { id: `b${ts}1`, type: 'step', title: '手順1：対象を開く', body: '', width: 'full', img: '', items: [] },
-        { id: `b${ts}2`, type: 'caution', title: '注意事項', body: 'ミスしやすいポイントを記載します。', width: 'full', img: '', items: [] },
-        { id: `b${ts}3`, type: 'checklist', title: '完了チェックリスト', body: '', width: 'full', img: '', items: [
+        { id: `b${ts}1`, type: 'step', page: 1, title: '手順1：対象を開く', body: '', width: 'full', img: '', items: [] },
+        { id: `b${ts}2`, type: 'caution', page: 1, title: '注意事項', body: 'ミスしやすいポイントを記載します。', width: 'full', img: '', items: [] },
+        { id: `b${ts}3`, type: 'checklist', page: 1, title: '完了チェックリスト', body: '', width: 'full', img: '', items: [
           { text: '確認項目1', checked: false },
           { text: '確認項目2', checked: false }
         ]}
@@ -1942,14 +2126,14 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     }
     if (tplKey === 'poster2') {
       return [
-        { id: `b${ts}1`, type: 'step', title: '左：手順1', body: '短い手順を左右に並べます。', width: 'half', img: '', items: [] },
-        { id: `b${ts}2`, type: 'step', title: '右：手順2', body: '2列でA4 1枚にスッキリ収まります。', width: 'half', img: '', items: [] },
-        { id: `b${ts}3`, type: 'image', title: '写真・図解スペース', body: '', width: 'full', img: '', items: [] },
-        { id: `b${ts}4`, type: 'caution', title: 'まとめ・注意点', body: '', width: 'full', img: '', items: [] }
+        { id: `b${ts}1`, type: 'step', page: 1, title: '左：手順1', body: '短い手順を左右に並べます。', width: 'half', img: '', items: [] },
+        { id: `b${ts}2`, type: 'step', page: 1, title: '右：手順2', body: '2列でA4 1枚にスッキリ収まります。', width: 'half', img: '', items: [] },
+        { id: `b${ts}3`, type: 'image', page: 1, title: '写真・図解スペース', body: '', width: 'full', img: '', items: [] },
+        { id: `b${ts}4`, type: 'caution', page: 1, title: 'まとめ・注意点', body: '', width: 'full', img: '', items: [] }
       ];
     }
     return [
-      { id: `b${ts}1`, type: 'step', title: '手順1', body: '', width: 'full', img: '', items: [] }
+      { id: `b${ts}1`, type: 'step', page: 1, title: '手順1', body: '', width: 'full', img: '', items: [] }
     ];
   }
 
@@ -1957,39 +2141,45 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
     const d = state.docs.find(x => x.id === ui.activeDocId);
     if (!d) { ui.mode = 'catalog'; return render(); }
     if (!d.orientation) d.orientation = 'portrait';
+    const pages = normalizePages(d);
     let stepNo = 0;
 
-    const blocksHtml = (d.blocks || []).map((b, idx) => {
-      if (b.type === 'pagebreak') {
-        return `<div class="pblock is-break" draggable="true" data-bid="${b.id}">
-          <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#be123c;">${ico('scissors', 'ico-sm')}改ページ（印刷時はここで次ページへ）</span>
-          <span style="display:flex;gap:4px;">
-            <button type="button" class="btn-icon" data-mv="up" data-i="${idx}" ${idx === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
-            <button type="button" class="btn-icon" data-mv="down" data-i="${idx}" ${idx === d.blocks.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
-            <button type="button" class="btn-icon btn-danger" data-del-b="${b.id}">${ico('trash', 'ico-sm')}</button>
-          </span>
-        </div>`;
-      }
+    function renderBlockCard(b, pageNo, idxInPage, pageItems) {
       if (b.type === 'step') stepNo++;
+      const isPrint = ui.builderMode === 'print';
+      const badge = b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : `<span class="count-chip">${b.type === 'caution' ? '注意' : (b.type === 'image' ? '画像' : 'チェック')}</span>`;
+      const canAttachImg = b.type === 'step' || b.type === 'caution';
+      const movePageBtn = pages.length > 1
+        ? `<button type="button" class="btn-soft" data-move-page="${b.id}" data-tip="別のページへ移動">P${pageNo} ▾</button>`
+        : '';
+
       let bodyHtml = '';
-      if (ui.builderMode === 'print') {
+      if (isPrint) {
         if (b.type === 'checklist') {
           bodyHtml = `<div style="font-weight:900;">${esc(b.title)}</div>` +
             (b.items || []).map(it => `<div class="ck-item" style="cursor:default;"><input type="checkbox" ${it.checked ? 'checked' : ''} disabled><span>${esc(it.text)}</span></div>`).join('');
-        } else {
-          bodyHtml = (b.type === 'image' && b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : '') +
+        } else if (b.type === 'image') {
+          bodyHtml = (b.img ? `<img src="${b.img}" style="max-width:100%;max-height:220px;border-radius:8px;">` : '') +
             `<div style="font-weight:900;">${esc(b.title)}</div>` +
+            (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>` : '');
+        } else if (b.img) {
+          bodyHtml = `<div class="step-with-img">
+            <div><div style="font-weight:900;">${esc(b.title)}</div><div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div></div>
+            <div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div>
+          </div>`;
+        } else {
+          bodyHtml = `<div style="font-weight:900;">${esc(b.title)}</div>` +
             (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>` : '');
         }
       } else {
         if (b.type === 'image') {
           bodyHtml = `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="キャプション">
-            ${b.img ? `<img src="${b.img}" style="max-width:100%;max-height:240px;border-radius:8px;">` : ''}
-            <div class="dropzone" data-dz="${b.id}">${ico('upload', 'ico')}<span>画像をドラッグ＆ドロップ</span><input type="file" accept="image/*" class="hidden" data-fi="${b.id}"><button type="button" class="btn-soft" data-fp="${b.id}">ファイル選択</button></div>
+            ${b.img ? `<div class="step-img-box"><img src="${b.img}" alt=""><div class="step-img-tools"><button type="button" data-fp="${b.id}">変更</button><button type="button" data-rm-img="${b.id}">削除</button></div></div>` : `<div class="dropzone" data-dz="${b.id}">${ico('upload', 'ico')}<span>画像をドロップ</span><button type="button" class="btn-soft" data-fp="${b.id}">ファイル選択</button></div>`}
+            <input type="file" accept="image/*" class="hidden" data-fi="${b.id}">
             <input class="inp" value="${esc(b.body)}" data-bf="body" data-bid="${b.id}" placeholder="補足メモ（任意）">`;
         } else if (b.type === 'checklist') {
           bodyHtml = `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="チェックリスト見出し" style="font-weight:800;">
-            <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;flex-direction:column;gap:5px;">
               ${(b.items || []).map((it, i) => `<div style="display:flex;gap:6px;align-items:center;">
                 <input class="inp" value="${esc(it.text)}" data-cki="${b.id}" data-ci="${i}" placeholder="確認項目">
                 <button type="button" class="btn-icon btn-danger" data-ckd="${b.id}" data-ci="${i}" aria-label="項目削除">${ico('trash', 'ico-sm')}</button>
@@ -1997,80 +2187,108 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
             </div>
             <div><button type="button" class="btn-soft" data-cka="${b.id}">${ico('plus', 'ico-sm')}<span>項目を追加</span></button></div>`;
         } else {
-          bodyHtml = `<input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="見出し" style="font-weight:800;">
-            <textarea class="inp" data-bf="body" data-bid="${b.id}" placeholder="手順・内容">${esc(b.body)}</textarea>`;
+          // ステップ・注意ブロック（写真なし=全幅コンパクト / 写真あり=横並び）
+          const textFields = `<div style="display:flex;flex-direction:column;gap:5px;">
+            <input class="inp" value="${esc(b.title)}" data-bf="title" data-bid="${b.id}" placeholder="見出し" style="font-weight:800;">
+            <textarea class="inp" data-bf="body" data-bid="${b.id}" placeholder="手順・内容（写真もこのブロックへドロップ可）">${esc(b.body)}</textarea>
+          </div>`;
+          bodyHtml = b.img
+            ? `<div class="step-with-img">${textFields}<div class="step-img-box"><img src="${b.img}" alt=""><div class="step-img-tools"><button type="button" data-fp="${b.id}">変更</button><button type="button" data-rm-img="${b.id}">削除</button></div></div></div>`
+            : textFields;
+          bodyHtml += `<input type="file" accept="image/*" class="hidden" data-fi="${b.id}">`;
         }
       }
-      return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}" draggable="true" data-bid="${b.id}">
-        <div class="pblock-bar">
+
+      return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} ${isPrint ? 'is-compact-print' : ''}" draggable="true" data-bid="${b.id}" data-page="${pageNo}">
+        <div class="pblock-bar no-print">
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <button type="button" class="btn-icon" style="cursor:grab;" data-tip="ドラッグで移動">${ico('grip', 'ico-sm')}</button>
-            ${b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : `<span class="count-chip">${b.type === 'caution' ? '注意' : (b.type === 'image' ? '画像' : 'チェック')}</span>`}
+            ${badge}
           </span>
-          <span style="display:flex;gap:4px;">
-            <button type="button" class="btn-soft" data-bw="${b.id}" data-tip="印刷幅を切替">${b.width === 'half' ? '2列幅' : '全幅'}</button>
-            <button type="button" class="btn-icon" data-mv="up" data-i="${idx}" ${idx === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
-            <button type="button" class="btn-icon" data-mv="down" data-i="${idx}" ${idx === d.blocks.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
+          <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            ${!isPrint && canAttachImg ? `<button type="button" class="btn-soft" data-fp="${b.id}" data-tip="このステップに写真を入れる">${ico('image', 'ico-sm')}<span>${b.img ? '写真変更' : '写真'}</span></button>` : ''}
+            ${movePageBtn}
+            <button type="button" class="btn-soft" data-bw="${b.id}" data-tip="印刷幅を切替">${b.width === 'half' ? '2列' : '全幅'}</button>
+            <button type="button" class="btn-icon" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''}>${ico('arrowUp', 'ico-sm')}</button>
+            <button type="button" class="btn-icon" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 'ico-sm')}</button>
             <button type="button" class="btn-icon btn-danger" data-del-b="${b.id}">${ico('trash', 'ico-sm')}</button>
           </span>
         </div>
         ${bodyHtml}
       </div>`;
-    }).join('');
+    }
 
-    main.innerHTML = `<section class="panel">
-      <div class="builder-bar no-print">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="bBackBtn">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
-          <div class="view-seg">
-            <button type="button" class="${ui.builderMode === 'edit' ? 'active' : ''}" id="bEditBtn">1. 編集</button>
-            <button type="button" class="${ui.builderMode === 'print' ? 'active' : ''}" id="bPrintModeBtn">2. 印刷配置</button>
-          </div>
-          <button type="button" class="btn-soft" id="bOrientBtn">${d.orientation === 'landscape' ? 'A4横' : 'A4縦'}</button>
-          <button type="button" id="bGuideBtn" data-tip="作り方の手順">${ico('helpCircle', 'ico-sm')}<span>作り方</span></button>
+    const pagesHtml = pages.map(pageNo => {
+      const pageItems = d.blocks.filter(b => (b.page || 1) === pageNo);
+      return `<div class="a4-paper ${d.orientation === 'landscape' ? 'is-landscape' : ''}">
+        <div class="a4-page-meta no-print">
+          <span>${pageNo} / ${pages.length} ページ目（ブロックをドラッグして配置・ページ移動）</span>
+          <span style="display:flex;gap:6px;">
+            ${pages.length > 1 ? `<button type="button" class="btn-danger" style="min-height:26px;padding:0 10px;font-size:11px;" data-del-page="${pageNo}">このページを削除</button>` : ''}
+          </span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-blue" id="bSaveBtn">${ico('check', 'ico-sm')}<span>保存</span></button>
-          <button type="button" class="btn-dark" id="bDoPrintBtn">${ico('printer', 'ico-sm')}<span>印刷・PDF</span></button>
-        </div>
-      </div>
-
-      <div class="builder-meta-row no-print">
-        <div class="field"><label for="bmCode">コード</label><input id="bmCode" class="inp num" value="${esc(d.code)}"></div>
-        <div class="field"><label for="bmTitle">タイトル</label><input id="bmTitle" class="inp" value="${esc(d.title)}"></div>
-        <div class="field"><span class="field-lbl">大カテゴリ</span><button type="button" class="btn-soft" id="bmCatBtn" style="justify-content:space-between;min-height:38px;border-radius:8px;"><span>${esc(getCat(d.catId).name)}</span>${ico('chevronDown', 'ico-sm')}</button></div>
-        <div class="field"><label for="bmSub">小分類</label><input id="bmSub" class="inp" value="${esc(d.sub)}"></div>
-      </div>
-
-      <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:11.5px;font-weight:800;color:var(--muted);">追加：</span>
-        <button type="button" class="btn-sky" data-add-b="step">＋ ステップ</button>
-        <button type="button" class="btn-soft" data-add-b="image">＋ 画像</button>
-        <button type="button" class="btn-soft" data-add-b="caution">＋ 注意</button>
-        <button type="button" class="btn-soft" data-add-b="checklist">＋ チェック</button>
-        <button type="button" class="btn-soft" data-add-b="pagebreak">＋ 改ページ</button>
-      </div>
-
-      <div class="a4-paper ${d.orientation === 'landscape' ? 'is-landscape' : ''}">
-        <div class="a4-head">
+        ${pageNo === 1 ? `<div class="a4-head">
           <div>
-            <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${esc(getCat(d.catId).name)} / ${esc(d.sub || '一般')}</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;">${esc(getCat(d.catId).name)} / ${esc(d.sub || '一般')}</div>
             <h2 class="a4-title">${esc(d.code)} ${esc(d.title)}</h2>
           </div>
           <span class="doc-meta">${esc(d.owner)}/${esc(d.updatedAt)}</span>
+        </div>` : `<div style="font-size:11px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line-soft);padding-bottom:6px;display:flex;justify-content:space-between;"><span>${esc(d.code)} ${esc(d.title)}</span><span>${pageNo} / ${pages.length}</span></div>`}
+        <div class="a4-drop-zone ${pageItems.length === 0 ? 'is-empty' : ''}" data-page-drop="${pageNo}">
+          ${pageItems.length === 0
+            ? `ここにブロックをドロップして ${pageNo} ページ目へ配置`
+            : `<div class="block-grid">${pageItems.map((b, i) => renderBlockCard(b, pageNo, i, pageItems)).join('')}</div>`}
         </div>
-        <div class="block-grid">${blocksHtml}</div>
+      </div>`;
+    }).join('');
+
+    const subList = getSubList(d.catId);
+    main.innerHTML = `<section class="panel" style="background:transparent;border:none;padding:0;gap:12px;">
+      <div class="panel" style="padding:12px 14px;gap:10px;">
+        <div class="builder-bar no-print">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="bBackBtn">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
+            <div class="view-seg">
+              <button type="button" class="${ui.builderMode === 'edit' ? 'active' : ''}" id="bEditBtn">1. 編集</button>
+              <button type="button" class="${ui.builderMode === 'print' ? 'active' : ''}" id="bPrintModeBtn">2. 印刷配置</button>
+            </div>
+            <button type="button" class="btn-soft" id="bOrientBtn">${d.orientation === 'landscape' ? 'A4横' : 'A4縦'}</button>
+            <button type="button" class="btn-soft" id="bAddPageBtn">＋ ページ追加</button>
+            <button type="button" id="bGuideBtn" data-tip="作り方の手順">${ico('helpCircle', 'ico-sm')}<span>作り方</span></button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-blue" id="bSaveBtn">${ico('check', 'ico-sm')}<span>保存</span></button>
+            <button type="button" class="btn-dark" id="bDoPrintBtn">${ico('printer', 'ico-sm')}<span>印刷・PDF</span></button>
+          </div>
+        </div>
+
+        <div class="builder-meta-row no-print">
+          <div class="field"><label for="bmCode">コード(4桁)</label><input id="bmCode" class="inp num" value="${esc(d.code)}"></div>
+          <div class="field"><label for="bmTitle">タイトル</label><input id="bmTitle" class="inp" value="${esc(d.title)}"></div>
+          <div class="field"><span class="field-lbl">大カテゴリ</span><button type="button" class="btn-soft" id="bmCatBtn" style="justify-content:space-between;min-height:34px;border-radius:8px;"><span>${esc(getCat(d.catId).name)}</span>${ico('chevronDown', 'ico-sm')}</button></div>
+          <div class="field"><span class="field-lbl">小分類</span><button type="button" class="btn-soft" id="bmSubBtn" style="justify-content:space-between;min-height:34px;border-radius:8px;"><span>${esc(d.sub || '一般')}</span>${ico('chevronDown', 'ico-sm')}</button></div>
+        </div>
+
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:11.5px;font-weight:800;color:var(--muted);">追加：</span>
+          <button type="button" class="btn-sky" data-add-b="step">＋ ステップ</button>
+          <button type="button" class="btn-soft" data-add-b="caution">＋ 注意</button>
+          <button type="button" class="btn-soft" data-add-b="checklist">＋ チェック</button>
+          <button type="button" class="btn-soft" data-add-b="image">＋ 画像枠のみ</button>
+        </div>
       </div>
+
+      <div class="a4-pages-wrap">${pagesHtml}</div>
     </section>`;
 
     document.getElementById('bBackBtn').addEventListener('click', () => { ui.mode = 'detail'; render(); });
     document.getElementById('bEditBtn').addEventListener('click', () => { ui.builderMode = 'edit'; render(); });
     document.getElementById('bPrintModeBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); });
     document.getElementById('bOrientBtn').addEventListener('click', () => { d.orientation = d.orientation === 'landscape' ? 'portrait' : 'landscape'; saveState(); render(); });
+    document.getElementById('bAddPageBtn').addEventListener('click', () => { d.pageCount = (d.pageCount || 1) + 1; saveState(); render(); toast(`${d.pageCount}ページ目を追加しました`); });
     document.getElementById('bGuideBtn').addEventListener('click', openGuide);
     document.getElementById('bmCode').addEventListener('input', e => { d.code = e.target.value; });
     document.getElementById('bmTitle').addEventListener('input', e => { d.title = e.target.value; });
-    document.getElementById('bmSub').addEventListener('input', e => { d.sub = e.target.value; });
     document.getElementById('bmCatBtn').addEventListener('click', () => {
       openModal({
         title: '大カテゴリを変更',
@@ -2078,15 +2296,61 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
         buttons: [{ label: '閉じる' }]
       });
       document.querySelectorAll('[data-bmc]').forEach(b => {
-        b.addEventListener('click', () => { d.catId = b.getAttribute('data-bmc'); saveState(); closeModal(); render(); });
+        b.addEventListener('click', () => {
+          d.catId = b.getAttribute('data-bmc');
+          const firstSub = getSubList(d.catId)[0];
+          d.sub = firstSub.name;
+          d.code = generateNextCode(d.catId, firstSub.code);
+          saveState(); closeModal(); render();
+        });
+      });
+    });
+    document.getElementById('bmSubBtn').addEventListener('click', () => {
+      openModal({
+        title: '小分類を選択・追加',
+        bodyHtml: `<div class="cat-modal-grid">${subList.map(s => `<button type="button" class="cat-tile-btn ${d.sub === s.name ? 'active' : ''}" data-bms="${esc(s.code)}" data-bmsn="${esc(s.name)}"><span>${esc(s.code)}: ${esc(s.name)}</span></button>`).join('')}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="newSubInline" class="inp" placeholder="新しい小分類名を追加">
+            <button type="button" class="btn-blue" id="addSubInlineBtn">追加</button>
+          </div>`,
+        buttons: [{ label: '閉じる' }]
+      });
+      document.querySelectorAll('[data-bms]').forEach(b => {
+        b.addEventListener('click', () => {
+          d.sub = b.getAttribute('data-bmsn');
+          d.code = generateNextCode(d.catId, b.getAttribute('data-bms'));
+          saveState(); closeModal(); render();
+        });
+      });
+      document.getElementById('addSubInlineBtn').addEventListener('click', () => {
+        const name = document.getElementById('newSubInline').value.trim();
+        if (!name) return;
+        const list = getSubList(d.catId);
+        const nextCode = String(Math.min(9, list.length + 1));
+        list.push({ code: nextCode, name });
+        d.sub = name;
+        d.code = generateNextCode(d.catId, nextCode);
+        saveState(); closeModal(); render();
       });
     });
     document.getElementById('bSaveBtn').addEventListener('click', () => { d.updatedAt = todayStr(); saveState(); toast('保存しました'); render(); });
     document.getElementById('bDoPrintBtn').addEventListener('click', () => { ui.builderMode = 'print'; render(); setTimeout(() => window.print(), 120); });
+
+    main.querySelectorAll('[data-del-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pg = Number(btn.getAttribute('data-del-page'));
+        d.blocks.forEach(b => {
+          if (b.page === pg) b.page = Math.max(1, pg - 1);
+          else if (b.page > pg) b.page -= 1;
+        });
+        d.pageCount = Math.max(1, (d.pageCount || 1) - 1);
+        saveState(); render();
+      });
+    });
     main.querySelectorAll('[data-add-b]').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-add-b');
-        d.blocks.push({ id: `b${Date.now()}`, type, title: type === 'caution' ? '注意点' : (type === 'checklist' ? 'チェックリスト' : '新しい項目'), body: '', width: 'full', img: '', items: type === 'checklist' ? [{ text: '確認項目1', checked: false }] : [] });
+        d.blocks.push({ id: `b${Date.now()}`, type, page: d.pageCount || 1, title: type === 'caution' ? '注意点' : (type === 'checklist' ? 'チェックリスト' : '新しい手順'), body: '', width: 'full', img: '', items: type === 'checklist' ? [{ text: '確認項目1', checked: false }] : [] });
         saveState(); render();
       });
     });
@@ -2120,13 +2384,34 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
         if (b) { b.width = b.width === 'half' ? 'full' : 'half'; saveState(); render(); }
       });
     });
+    main.querySelectorAll('[data-move-page]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = d.blocks.find(x => x.id === btn.getAttribute('data-move-page'));
+        if (!b) return;
+        openModal({
+          title: '配置ページを選択',
+          bodyHtml: `<div class="opt-list">${pages.map(p => `<button type="button" class="opt-btn ${(b.page || 1) === p ? 'active' : ''}" data-mp="${p}"><span>${p} ページ目</span></button>`).join('')}</div>`,
+          buttons: [{ label: '閉じる' }]
+        });
+        document.querySelectorAll('[data-mp]').forEach(pb => {
+          pb.addEventListener('click', () => { b.page = Number(pb.getAttribute('data-mp')); saveState(); closeModal(); render(); });
+        });
+      });
+    });
     main.querySelectorAll('[data-mv]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const i = Number(btn.getAttribute('data-i'));
-        const ni = btn.getAttribute('data-mv') === 'up' ? i - 1 : i + 1;
-        if (ni < 0 || ni >= d.blocks.length) return;
-        const [mv] = d.blocks.splice(i, 1);
-        d.blocks.splice(ni, 0, mv);
+        const bid = btn.getAttribute('data-bid');
+        const dir = btn.getAttribute('data-mv');
+        const b = d.blocks.find(x => x.id === bid);
+        if (!b) return;
+        const siblings = d.blocks.filter(x => (x.page || 1) === (b.page || 1));
+        const pos = siblings.findIndex(x => x.id === bid);
+        const target = siblings[dir === 'up' ? pos - 1 : pos + 1];
+        if (!target) return;
+        const fi = d.blocks.indexOf(b);
+        const ti = d.blocks.indexOf(target);
+        const [mv] = d.blocks.splice(fi, 1);
+        d.blocks.splice(ti, 0, mv);
         saveState(); render();
       });
     });
@@ -2134,6 +2419,12 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
       btn.addEventListener('click', () => {
         d.blocks = d.blocks.filter(x => x.id !== btn.getAttribute('data-del-b'));
         saveState(); render();
+      });
+    });
+    main.querySelectorAll('[data-rm-img]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = d.blocks.find(x => x.id === btn.getAttribute('data-rm-img'));
+        if (b) { b.img = ''; saveState(); render(); }
       });
     });
     main.querySelectorAll('[data-fp]').forEach(btn => {
@@ -2146,11 +2437,12 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
         const r = new FileReader();
         r.onload = () => {
           const b = d.blocks.find(x => x.id === inp.getAttribute('data-fi'));
-          if (b) { b.img = r.result; saveState(); render(); }
+          if (b) { b.img = r.result; saveState(); render(); toast('写真を追加しました'); }
         };
         r.readAsDataURL(f);
       });
     });
+    // 画像ドラッグ＆ドロップ（ステップ枠／画像枠どちらでもOK）
     main.querySelectorAll('[data-dz]').forEach(z => {
       z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('is-over'); });
       z.addEventListener('dragleave', () => z.classList.remove('is-over'));
@@ -2161,36 +2453,109 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
           const r = new FileReader();
           r.onload = () => {
             const b = d.blocks.find(x => x.id === z.getAttribute('data-dz'));
-            if (b) { b.img = r.result; saveState(); render(); }
+            if (b) { b.img = r.result; saveState(); render(); toast('写真を追加しました'); }
           };
           r.readAsDataURL(f);
         }
       });
     });
+    // ブロック間のドラッグ＆ドロップ（ページ横断もOK！）
     main.querySelectorAll('.pblock[draggable="true"]').forEach(card => {
-      card.addEventListener('dragstart', () => { ui.dragId = card.getAttribute('data-bid'); card.classList.add('is-dragging'); });
-      card.addEventListener('dragend', () => { ui.dragId = null; main.querySelectorAll('.pblock').forEach(c => c.classList.remove('is-dragging', 'is-over')); });
-      card.addEventListener('dragover', e => { if (ui.dragId && ui.dragId !== card.getAttribute('data-bid')) { e.preventDefault(); card.classList.add('is-over'); } });
+      card.addEventListener('dragstart', e => {
+        ui.dragId = card.getAttribute('data-bid');
+        card.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragend', () => {
+        ui.dragId = null;
+        main.querySelectorAll('.pblock').forEach(c => c.classList.remove('is-dragging', 'is-over'));
+        main.querySelectorAll('.a4-drop-zone').forEach(z => z.classList.remove('is-page-over'));
+      });
+      card.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (ui.dragId && ui.dragId !== card.getAttribute('data-bid')) card.classList.add('is-over');
+      });
       card.addEventListener('dragleave', () => card.classList.remove('is-over'));
       card.addEventListener('drop', e => {
+        e.preventDefault();
+        // 画像ファイルを直接ステップブロックへドロップした場合
+        const imgFile = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (imgFile && imgFile.type.startsWith('image/')) {
+          e.stopPropagation();
+          const r = new FileReader();
+          r.onload = () => {
+            const b = d.blocks.find(x => x.id === card.getAttribute('data-bid'));
+            if (b) { b.img = r.result; saveState(); render(); toast('ステップに写真を追加しました'); }
+          };
+          r.readAsDataURL(imgFile);
+          return;
+        }
         const tid = card.getAttribute('data-bid');
         if (!ui.dragId || ui.dragId === tid) return;
-        e.preventDefault();
+        e.stopPropagation();
         const fi = d.blocks.findIndex(x => x.id === ui.dragId);
-        const ti = d.blocks.findIndex(x => x.id === tid);
+        const targetPage = Number(card.getAttribute('data-page')) || 1;
         const [mv] = d.blocks.splice(fi, 1);
+        mv.page = targetPage;
+        const ti = d.blocks.findIndex(x => x.id === tid);
         d.blocks.splice(ti, 0, mv);
+        saveState(); render();
+      });
+    });
+    // 空ページ・ページ末尾へのドロップ
+    main.querySelectorAll('[data-page-drop]').forEach(zone => {
+      zone.addEventListener('dragover', e => { if (ui.dragId) { e.preventDefault(); zone.classList.add('is-page-over'); } });
+      zone.addEventListener('dragleave', () => zone.classList.remove('is-page-over'));
+      zone.addEventListener('drop', e => {
+        if (!ui.dragId) return;
+        e.preventDefault();
+        const pg = Number(zone.getAttribute('data-page-drop')) || 1;
+        const fi = d.blocks.findIndex(x => x.id === ui.dragId);
+        if (fi < 0) return;
+        const [mv] = d.blocks.splice(fi, 1);
+        mv.page = pg;
+        d.blocks.push(mv);
         saveState(); render();
       });
     });
   }
 
-  /* ===== 新規作成モーダル（Drive原本 / ステップ手順 / HTML・CSS取込） ===== */
+  /* ===== 新規作成モーダル（大カテゴリ×小分類ボタン選択＋4桁コード自動採番） ===== */
   function openCreateModal(defaultCatId) {
     if (!canEdit()) { toast('編集権限がありません'); return; }
     let kind = 'drive';
     let catId = defaultCatId || ui.selectedCat || 'c1';
+    let subList = getSubList(catId);
+    let subCode = subList[0].code;
+    let subName = subList[0].name;
     let stepTpl = 'basic3';
+
+    function renderSubButtons() {
+      subList = getSubList(catId);
+      if (!subList.find(s => s.code === subCode)) {
+        subCode = subList[0].code;
+        subName = subList[0].name;
+      }
+      const box = document.getElementById('mSubBtns');
+      if (!box) return;
+      box.innerHTML = subList.map(s => `<button type="button" class="${s.code === subCode ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-ms="${esc(s.code)}" data-msn="${esc(s.name)}">${esc(s.code)}: ${esc(s.name)}</button>`).join('')
+        + `<button type="button" class="btn-soft" style="min-height:30px;font-size:11.5px;" id="mAddSubBtn">＋ 小分類を追加</button>`;
+      const codeInp = document.getElementById('mCode');
+      if (codeInp) codeInp.value = generateNextCode(catId, subCode);
+
+      box.querySelectorAll('[data-ms]').forEach(b => {
+        b.addEventListener('click', () => {
+          subCode = b.getAttribute('data-ms');
+          subName = b.getAttribute('data-msn');
+          renderSubButtons();
+        });
+      });
+      document.getElementById('mAddSubBtn').addEventListener('click', () => {
+        document.getElementById('mNewSubRow').classList.toggle('hidden');
+        const ni = document.getElementById('mNewSubName');
+        if (ni) ni.focus();
+      });
+    }
 
     openModal({
       title: '新規作成',
@@ -2200,15 +2565,21 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
           <button type="button" data-k="step">ステップ手順</button>
           <button type="button" data-k="html">HTML / CSS</button>
         </div>
-        <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;">
-          <div class="field"><label for="mCode">コード</label><input id="mCode" class="inp num" value="${String(Math.floor(1000 + Math.random() * 8999))}"></div>
-          <div class="field"><label for="mSub">小分類</label><input id="mSub" class="inp" placeholder="例: 予約フロー"></div>
-        </div>
-        <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" placeholder="例: 初回受付マニュアル"></div>
-        <div class="field"><span class="field-lbl">大カテゴリ</span>
+        <div class="field"><span class="field-lbl">大カテゴリ（コード1桁目）</span>
           <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mCatBtns">
             ${CATEGORIES.map(c => `<button type="button" class="${c.id === catId ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-mc="${c.id}">${esc(c.name)}</button>`).join('')}
           </div>
+        </div>
+        <div class="field"><span class="field-lbl">小分類（コード2桁目）</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mSubBtns"></div>
+          <div id="mNewSubRow" class="hidden" style="display:flex;gap:6px;margin-top:6px;">
+            <input id="mNewSubName" class="inp" placeholder="新しい小分類名（例: クレーム対応）">
+            <button type="button" class="btn-blue" id="mSaveSubBtn">追加</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:112px 1fr;gap:8px;">
+          <div class="field"><label for="mCode">コード（自動）</label><input id="mCode" class="inp num" value="${generateNextCode(catId, subCode)}"></div>
+          <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" placeholder="例: 初回受付マニュアル"></div>
         </div>
         <div class="field" id="mDriveField"><label for="mUrl">Google Drive URL / ID</label><input id="mUrl" class="inp" placeholder="https://docs.google.com/..."></div>
         <div class="field hidden" id="mStepField">
@@ -2226,13 +2597,13 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
         { label: 'キャンセル' },
         { label: '作成', cls: 'btn-dark', onClick: () => {
           const title = document.getElementById('mTitle').value.trim();
-          const code = document.getElementById('mCode').value.trim() || '0000';
-          const sub = document.getElementById('mSub').value.trim() || '一般';
+          const code = document.getElementById('mCode').value.trim() || generateNextCode(catId, subCode);
           if (!title) { toast('タイトルを入力してください'); return false; }
           const doc = {
-            id: `d${Date.now()}`, code, title, catId, sub, kind,
+            id: `d${Date.now()}`, code, title, catId, sub: subName, kind,
             owner: '管理者', updatedAt: todayStr(), archived: false,
             orientation: stepTpl === 'poster2' ? 'landscape' : 'portrait',
+            pageCount: 1,
             url: kind === 'drive' ? document.getElementById('mUrl').value.trim() : '',
             html: kind === 'html' ? sanitizeHtml(document.getElementById('mHtml').value) : '',
             blocks: kind === 'step' ? buildStepTemplateBlocks(stepTpl) : []
@@ -2244,6 +2615,23 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
           render();
         }}
       ]
+    });
+
+    renderSubButtons();
+
+    document.getElementById('mSaveSubBtn').addEventListener('click', () => {
+      const name = document.getElementById('mNewSubName').value.trim();
+      if (!name) return;
+      const list = getSubList(catId);
+      const nextCode = String(Math.min(9, list.length + 1));
+      list.push({ code: nextCode, name });
+      subCode = nextCode;
+      subName = name;
+      document.getElementById('mNewSubName').value = '';
+      document.getElementById('mNewSubRow').classList.add('hidden');
+      saveState();
+      renderSubButtons();
+      toast(`小分類「${nextCode}: ${name}」を追加しました`);
     });
 
     document.querySelectorAll('#kindTabs button').forEach(b => {
@@ -2268,6 +2656,8 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
           x.classList.toggle('btn-sky', x === b);
           x.classList.toggle('btn-soft', x !== b);
         });
+        subCode = '';
+        renderSubButtons();
       });
     });
   }
