@@ -4355,22 +4355,24 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       `;
 
       const permPane = `
-        <div class="field">
-          <span class="field-lbl">現在の表示モード（プレビュー確認用）</span>
-          <div class="tab-row">
-            <button type="button" id="setEditorOn" class="${canEdit() ? 'active' : ''}">編集者（特定ユーザー）</button>
-            <button type="button" id="setEditorOff" class="${!canEdit() ? 'active' : ''}">閲覧のみ（一般）</button>
+        <div class="tsv-section">
+          <div class="tsv-section-head">
+            <span class="tsv-section-title">${ico('shield', 'ico-sm')}<span>アクセス権限（スプレッドシート側で管理）</span></span>
+            <span class="field-type-chip" style="background:${canEdit() ? '#ecfdf5' : '#f1f5f9'};color:${canEdit() ? '#065f46' : '#475569'};">
+              ${ico(canEdit() ? 'check' : 'lock', 'ico-sm')}
+              <span>${canEdit() ? '編集可' : '閲覧のみ'}</span>
+            </span>
           </div>
-        </div>
-        <div class="field">
-          <label for="editorsInput">編集許可メールアドレス（1行1件）</label>
-          <textarea id="editorsInput" class="inp">${esc((state.editors || []).join('\n'))}</textarea>
+          <div class="tsv-hint">
+            編集権限の追加・削除はフロント画面では行わず、<strong>管理スプレッドシートの「共有」（編集者を追加）</strong>または<strong>「Editors」シート</strong>で一元管理します。
+          </div>
+          ${state.currentEmail ? `<div style="font-size:11.5px;color:var(--sub);">現在のアカウント: <strong>${esc(state.currentEmail)}</strong></div>` : ''}
         </div>
         <div class="field">
           <span class="field-lbl">Google Drive 保存先リンク</span>
           <div class="drive-link-grid">
+            <button type="button" class="btn-blue" id="openSheetLinkBtn">${ico('table', 'ico-sm')}<span>管理スプレッドシート</span></button>
             <button type="button" class="btn-sky" id="openFolderLinkBtn">${ico('folder', 'ico-sm')}<span>保存先フォルダ</span></button>
-            <button type="button" class="btn-soft" id="openSheetLinkBtn">${ico('table', 'ico-sm')}<span>管理スプレッドシート</span></button>
             <button type="button" class="btn-soft" id="openStateLinkBtn">${ico('ext', 'ico-sm')}<span>状態データ(JSON)</span></button>
           </div>
           ${!(state.resourceLinks && state.resourceLinks.imageFolderUrl) ? `<span style="font-size:11px;color:var(--muted);">※ GASエディタで setupPortalResources() を実行すると実URLに自動接続します。</span>` : ''}
@@ -4388,31 +4390,26 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <div class="tab-row" id="setTabs">
             <button type="button" data-t="display" class="${tab === 'display' ? 'active' : ''}">表示マスター</button>
             <button type="button" data-t="bulk" class="${tab === 'bulk' ? 'active' : ''}">一括編集・TSV</button>
-            <button type="button" data-t="perm" class="${tab === 'perm' ? 'active' : ''}">権限・同期</button>
+            <button type="button" data-t="perm" class="${tab === 'perm' ? 'active' : ''}">保存先・権限</button>
           </div>
           ${tab === 'display' ? displayPane : (tab === 'bulk' ? bulkPane : permPane)}
         `,
-        buttons: tab === 'bulk'
-          ? [{ label: '閉じる' }]
-          : [
-              ...(tab === 'display' ? [{ label: '初期値に戻す', onClick: () => {
+        buttons: tab === 'display'
+          ? [
+              { label: '初期値に戻す', onClick: () => {
                 state.uiMaster = Object.assign({}, DEFAULT_UI_MASTER);
                 applyUiMaster(); saveState(); render(); toast('初期値に戻しました');
-              }}] : []),
+              }},
               { label: '閉じる' },
               { label: '保存', cls: 'btn-dark', onClick: () => {
-                if (tab === 'perm') {
-                  const edEl = document.getElementById('editorsInput');
-                  if (edEl) state.editors = edEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-                } else {
-                  state.uiMaster = Object.assign({}, m);
-                  applyUiMaster();
-                }
+                state.uiMaster = Object.assign({}, m);
+                applyUiMaster();
                 saveState();
                 toast('マスター設定を保存しました');
                 render();
               }}
             ]
+          : [{ label: '閉じる' }]
       });
 
       document.querySelectorAll('#setTabs button').forEach(b => {
@@ -4536,8 +4533,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         document.getElementById('openFolderLinkBtn').addEventListener('click', () => openDriveOrWarn(links.imageFolderUrl, '保存先フォルダ'));
         document.getElementById('openSheetLinkBtn').addEventListener('click', () => openDriveOrWarn(links.spreadsheetUrl, '管理スプレッドシート'));
         document.getElementById('openStateLinkBtn').addEventListener('click', () => openDriveOrWarn(links.stateFileUrl, '状態データ(JSON)'));
-        document.getElementById('setEditorOn').addEventListener('click', () => { state.isEditor = true; saveState(); render(); draw(); });
-        document.getElementById('setEditorOff').addEventListener('click', () => { state.isEditor = false; saveState(); render(); draw(); });
         document.getElementById('syncNowBtn').addEventListener('click', () => { state.lastSync = todayStr(); saveState(); toast('Drive同期完了'); });
       }
     }
@@ -4830,7 +4825,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       .withSuccessHandler(perm => {
         if (perm) {
           if (typeof perm.isEditor === 'boolean') state.isEditor = perm.isEditor;
-          if (Array.isArray(perm.editors) && perm.editors.length > 0) state.editors = perm.editors;
+          if (perm.email) state.currentEmail = perm.email;
           if (perm.links) state.resourceLinks = perm.links;
           render();
         }

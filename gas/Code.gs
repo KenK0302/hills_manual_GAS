@@ -109,17 +109,17 @@ function setupPortalResources() {
 }
 
 /**
- * 現在のユーザーが編集権限（特定ユーザー許可リスト）を持つか判定＋保存先URL返却
+ * 現在のユーザーが編集権限を持つか判定＋保存先URL返却
+ * 権限元は「管理スプレッドシートの共有（オーナー／編集者）」および「Editors シート」のみ
  */
 function getCurrentUserPermission() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
   const allowed = getAllowedEditors_();
-  // 未設定時はデプロイ実行者のみ許可（初回安全側）
-  const isEditor = allowed.length > 0 && allowed.indexOf(email) >= 0;
+  const isEditor = !!email && allowed.length > 0 && allowed.indexOf(email) >= 0;
   return {
     email: email,
     isEditor: isEditor,
-    editors: isEditor ? allowed : [],
+    editorCount: allowed.length,
     links: getPortalResourceLinks()
   };
 }
@@ -153,18 +153,43 @@ function assertEditor_() {
 function getAllowedEditors_() {
   const props = PropertiesService.getScriptProperties();
   const ssId = props.getProperty(PROP_DB_SHEET_ID);
+  const emails = {};
+  const add = function (raw) {
+    const e = String(raw || '').trim().toLowerCase();
+    if (e) emails[e] = true;
+  };
+
   if (ssId) {
     try {
-      const sheet = SpreadsheetApp.openById(ssId).getSheetByName(SHEET_EDITORS);
+      const ss = SpreadsheetApp.openById(ssId);
+      // 1) スプレッドシート自体の共有権限（オーナー・編集者）
+      try {
+        const owner = ss.getOwner();
+        if (owner) add(owner.getEmail());
+      } catch (eOwner) {}
+      try {
+        ss.getEditors().forEach(function (u) {
+          if (u) add(u.getEmail());
+        });
+      } catch (eEditors) {}
+      // 2) Editors シートの行（個別追記用）
+      const sheet = ss.getSheetByName(SHEET_EDITORS);
       if (sheet && sheet.getLastRow() > 1) {
-        return sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues()
-          .map(function (r) { return String(r[0] || '').trim().toLowerCase(); })
-          .filter(Boolean);
+        sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues()
+          .forEach(function (r) { add(r[0]); });
       }
-    } catch (e) {}
+      const list = Object.keys(emails);
+      if (list.length > 0) return list;
+    } catch (e) {
+      console.warn('getAllowedEditors_ spreadsheet failed:', e.message);
+    }
   }
+
+  // 初回セットアップ前のフォールバック
   try {
-    return JSON.parse(props.getProperty(PROP_EDITORS_LIST) || '[]');
+    return JSON.parse(props.getProperty(PROP_EDITORS_LIST) || '[]')
+      .map(function (s) { return String(s || '').trim().toLowerCase(); })
+      .filter(Boolean);
   } catch (e) {
     return [];
   }
