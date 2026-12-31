@@ -906,11 +906,16 @@ button.btn-icon {
   font-weight: 900;
 }
 
+.origin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .origin-bar {
   background: var(--sky-bg);
-  border: 1px solid #bae6fd;
   border-radius: var(--r-card);
-  padding: 12px 16px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -918,11 +923,72 @@ button.btn-icon {
   flex-wrap: wrap;
 }
 
+.origin-bar.is-folder {
+  background: var(--well);
+}
+
+.origin-bar.is-folder .btn-soft {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+.origin-bar.is-folder .btn-soft:hover {
+  background: #cbd5e1;
+}
+
+.origin-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.origin-ico-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .origin-url {
   font-size: 11.5px;
   color: var(--muted);
   word-break: break-all;
 }
+
+.field-lbl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+}
+
+.inline-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
+.inline-open-btn:hover { background: #bae6fd; }
 
 .html-frame {
   width: 100%;
@@ -2124,9 +2190,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         ]},
         { id: 'd3', code: '1201', title: '初診来院時_事前確認・注意事項案内', catId: 'c1', sub: '注意事項', kind: 'drive', owner: '管理者', updatedAt: '2026-08-25', url: 'https://docs.google.com/document/d/demo1201/edit', archived: false, html: '', blocks: [] },
         { id: 'd4', code: '1301', title: '予約管理システム操作マニュアル', catId: 'c1', sub: 'システム', kind: 'html', owner: '管理者', updatedAt: '2026-08-10', url: '', archived: false, html: '<style>body{font-family:sans-serif;color:#0f172a;padding:16px;line-height:1.6}h3{margin:0 0 8px;color:#0284c7}li{margin-bottom:6px}</style><h3>予約管理システム 基本操作</h3><ol><li>カレンダー画面から対象日を選択</li><li>「新規予約」で氏名・メニューを入力</li><li>ステータスを「確定」へ変更して保存</li></ol>', blocks: [] },
-        { id: 'd5', code: '2101', title: '初診問診票_外科_男性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-01', url: 'https://drive.google.com/file/d/demo2101/view', archived: false, html: '', blocks: [] },
-        { id: 'd6', code: '2102', title: '初診問診票_外科_女性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', url: 'https://drive.google.com/file/d/demo2102/view', archived: false, html: '', blocks: [] },
-        { id: 'd7', code: '2201', title: '男性カルテ原本（シート連動）', catId: 'c2', sub: 'カルテ', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', url: 'https://docs.google.com/spreadsheets/d/demo2201/edit', archived: false, html: '', blocks: [] },
+        { id: 'd5', code: '2101', title: '初診問診票_外科_男性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-01', folderUrl: 'https://drive.google.com/drive/folders/demo2100', url: 'https://drive.google.com/file/d/demo2101/view', archived: false, html: '', blocks: [] },
+        { id: 'd6', code: '2102', title: '初診問診票_外科_女性（A4印刷用）', catId: 'c2', sub: '初診問診票', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', folderUrl: '', url: 'https://drive.google.com/file/d/demo2102/view', archived: false, html: '', blocks: [] },
+        { id: 'd7', code: '2201', title: '男性カルテ原本（シート連動）', catId: 'c2', sub: 'カルテ', kind: 'drive', owner: '管理者', updatedAt: '2026-09-28', folderUrl: 'https://drive.google.com/drive/folders/demo2200', url: 'https://docs.google.com/spreadsheets/d/demo2201/edit', archived: false, html: '', blocks: [] },
         { id: 'd8', code: '2301', title: '術後説明マニュアル（印刷レイアウト）', catId: 'c2', sub: '術後説明', kind: 'step', owner: '管理者', updatedAt: '2026-09-02', url: '', archived: false, html: '', blocks: [
           { id: 'b21', type: 'step', title: '当日〜翌日の安静ポイント', body: '激しい運動・入浴を控え、処方薬を用法通り服用します。', width: 'full', img: '', items: [] },
           { id: 'b22', type: 'image', title: '経過観察イメージ（画像をD&D）', body: '', width: 'full', img: '', items: [] }
@@ -2188,6 +2254,91 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
   function esc(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function normalizeDriveUrl(raw, role) {
+    const v = String(raw || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[a-zA-Z0-9_-]{10,}$/.test(v)) {
+      return role === 'folder'
+        ? `https://drive.google.com/drive/folders/${v}`
+        : `https://drive.google.com/file/d/${v}/view`;
+    }
+    return v;
+  }
+
+  function getOriginLinkMeta(url) {
+    const u = String(url || '');
+    if (/docs\.google\.com\/spreadsheets/i.test(u)) {
+      return { short: 'スプレッドシート', label: 'Google スプレッドシート（原本）', btn: 'シートを開く', icon: 'table', color: '#059669', bg: '#ecfdf5' };
+    }
+    if (/docs\.google\.com\/document/i.test(u)) {
+      return { short: 'ドキュメント', label: 'Google ドキュメント（原本）', btn: 'ドキュメントを開く', icon: 'fileText', color: '#0284c7', bg: '#e0f2fe' };
+    }
+    if (/docs\.google\.com\/presentation/i.test(u)) {
+      return { short: 'スライド', label: 'Google スライド（原本）', btn: 'スライドを開く', icon: 'monitor', color: '#d97706', bg: '#fef3c7' };
+    }
+    if (/drive\.google\.com\/drive\/folders/i.test(u)) {
+      return { short: 'フォルダ', label: 'Googleドライブ フォルダ', btn: 'フォルダを開く', icon: 'folder', color: '#475569', bg: '#e2e8f0' };
+    }
+    return { short: 'ファイル', label: '原本へのリンク（PDF / ファイル等）', btn: '原本を開く', icon: 'fileText', color: '#e11d48', bg: '#fff1f2' };
+  }
+
+  function openExternalUrl(raw, role) {
+    const u = normalizeDriveUrl(raw, role);
+    if (!/^https?:\/\//i.test(u)) {
+      toast('有効なURL（https://...）を入力してください');
+      return;
+    }
+    window.open(u, '_blank', 'noopener,noreferrer');
+  }
+
+  function renderThumbInner({ code, title, thumbData, thumbIcon, thumbColor }) {
+    if (thumbData) return `<img src="${thumbData}" alt="${esc(title || '')}">`;
+    return `<span class="thumb-big-ico" style="color:${thumbColor};">${ico(thumbIcon)}</span>
+      <span class="thumb-code" style="color:${thumbColor};">${esc(code)}</span>`;
+  }
+
+  function renderDriveLinksSection(d) {
+    const originUrl = normalizeDriveUrl(d.url, 'origin');
+    const folderUrl = normalizeDriveUrl(d.folderUrl, 'folder');
+    const rows = [];
+    if (originUrl) {
+      const m = getOriginLinkMeta(originUrl);
+      rows.push(`<div class="origin-bar">
+        <div class="origin-main">
+          <span class="origin-ico-box" style="background:${m.bg};color:${m.color};">${ico(m.icon, 'ico')}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:900;">${esc(m.label)}</div>
+            <div class="origin-url">${esc(originUrl)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-blue" data-open-ext="${esc(originUrl)}" data-ext-role="origin">${ico('ext', 'ico-sm')}<span>${esc(m.btn)}</span></button>
+      </div>`);
+    }
+    if (folderUrl) {
+      rows.push(`<div class="origin-bar is-folder">
+        <div class="origin-main">
+          <span class="origin-ico-box" style="background:#e2e8f0;color:#334155;">${ico('folder', 'ico')}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:900;">Googleドライブ フォルダ</div>
+            <div class="origin-url">${esc(folderUrl)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-soft" data-open-ext="${esc(folderUrl)}" data-ext-role="folder">${ico('folder', 'ico-sm')}<span>フォルダを開く</span></button>
+      </div>`);
+    }
+    if (!rows.length && d.kind === 'drive') {
+      return `<div class="origin-bar is-folder">
+        <div class="origin-main">
+          <span class="origin-ico-box" style="background:#e2e8f0;color:#64748b;">${ico('link', 'ico')}</span>
+          <div style="color:var(--muted);font-size:12.5px;font-weight:700;">原本へのリンク・フォルダURLがまだ登録されていません。</div>
+        </div>
+        ${canEdit() ? `<button type="button" class="btn-blue" id="detailEmptyLinkEditBtn">${ico('edit', 'ico-sm')}<span>リンクを登録</span></button>` : ''}
+      </div>`;
+    }
+    return rows.length ? `<div class="origin-list">${rows.join('')}</div>` : '';
   }
 
   function sanitizeHtml(raw) {
@@ -2510,10 +2661,10 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   function renderCardHtml(d, c) {
     const iconKey = d.thumbIcon || c.icon || 'fileText';
     const iconColor = d.thumbColor || c.color;
-    const thumbContent = d.thumbData
-      ? `<img src="${d.thumbData}" alt="${esc(d.title)}">`
-      : `<span class="thumb-big-ico" style="color:${iconColor};">${ico(iconKey)}</span>
-         <span class="thumb-code" style="color:${iconColor};">${esc(d.code)}</span>`;
+    const thumbContent = renderThumbInner({
+      code: d.code, title: d.title,
+      thumbData: d.thumbData, thumbIcon: iconKey, thumbColor: iconColor
+    });
     const hoverTools = canEdit() ? `<div class="card-hover-tools">
       <button type="button" data-edit-doc="${d.id}" data-tip="編集">${ico('edit', 'ico-sm')}</button>
       <button type="button" data-arc-doc="${d.id}" data-tip="${d.archived ? '復元' : 'アーカイブ'}">${ico('archive', 'ico-sm')}</button>
@@ -2595,14 +2746,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     } else if (d.kind === 'html') {
       content = `<iframe class="html-frame" sandbox="allow-same-origin" scrolling="no" title="HTML表示"></iframe>`;
     } else {
-      content = `<div class="origin-bar">
-        <div>
-          <div style="font-weight:900;">Google Drive 原本リンク</div>
-          <div class="origin-url">${esc(d.url)}</div>
-        </div>
-        <button type="button" class="btn-blue" id="openOriginBtn">${ico('ext', 'ico-sm')}<span>原本を開く</span></button>
-      </div>`;
+      content = renderDriveLinksSection(d);
     }
+    const extraLinks = (d.kind !== 'drive' && (d.folderUrl || d.url)) ? `<div style="margin-top:12px;">${renderDriveLinksSection(d)}</div>` : '';
 
     main.innerHTML = `<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <button type="button" id="backCatalogBtn">${ico('arrowLeft', 'ico-sm')}<span>一覧へ</span></button>
@@ -2621,7 +2767,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             <span class="num" style="font-weight:800;font-size:17px;color:${c.color};">${esc(d.code)}</span>
             <span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(c.name)} / ${esc(d.sub || '一般')}</span>
             ${d.archived ? `<span class="count-chip" style="background:#fef3c7;color:#92400e;">アーカイブ</span>` : ''}
-            ${(d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl))
+            ${(d.folderUrl || d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl))
               ? `<button type="button" class="btn-soft" style="min-height:24px;padding:0 9px;font-size:11px;" id="detailOpenDriveFolder">${ico('folder', 'ico-sm')}<span>保存先Drive</span></button>`
               : ''}
           </div>
@@ -2630,6 +2776,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         <span class="doc-meta">${esc(d.owner)} / 更新 ${esc(d.updatedAt)}</span>
       </div>
       ${content}
+      ${extraLinks}
     </section>`;
 
     if (d.kind === 'html') {
@@ -2649,12 +2796,15 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.getElementById('detailPrintBtn').addEventListener('click', safePrint);
     const em = document.getElementById('detailEditMetaBtn');
     if (em) em.addEventListener('click', () => openCreateModal(d.catId, d));
-    const ob = document.getElementById('openOriginBtn');
-    if (ob) ob.addEventListener('click', () => window.open(d.url, '_blank', 'noopener'));
+    main.querySelectorAll('[data-open-ext]').forEach(btn => {
+      btn.addEventListener('click', () => openExternalUrl(btn.getAttribute('data-open-ext'), btn.getAttribute('data-ext-role')));
+    });
+    const elEditBtn = document.getElementById('detailEmptyLinkEditBtn');
+    if (elEditBtn) elEditBtn.addEventListener('click', () => openCreateModal(d.catId, d));
     const dfBtn = document.getElementById('detailOpenDriveFolder');
     if (dfBtn) dfBtn.addEventListener('click', () => {
-      const u = d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
-      if (u) window.open(u, '_blank', 'noopener');
+      const u = d.folderUrl || d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
+      if (u) openExternalUrl(u, 'folder');
     });
     const gb = document.getElementById('goBuilderBtn');
     if (gb) gb.addEventListener('click', () => { ui.mode = 'builder'; ui.builderMode = 'edit'; render(); });
@@ -2974,7 +3124,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       const beDrv = document.getElementById('beOpenImgDrive');
       if (beDrv) beDrv.addEventListener('click', () => {
         const u = draft.imgDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
-        if (u) window.open(u, '_blank', 'noopener');
+        if (u) openExternalUrl(u, draft.imgDriveUrl ? 'origin' : 'folder');
       });
       const dz = document.getElementById('beDropzone');
       if (dz) {
@@ -3286,6 +3436,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
     let thumbMode = (isEdit && editDoc.thumbData) ? 'image' : 'icon';
     let thumbData = isEdit ? (editDoc.thumbData || '') : '';
+    let thumbDriveUrl = isEdit ? (editDoc.thumbDriveUrl || '') : '';
     let thumbIcon = (isEdit && editDoc.thumbIcon) ? editDoc.thumbIcon : getCat(catId).icon;
     let thumbColor = (isEdit && editDoc.thumbColor) ? editDoc.thumbColor : getCat(catId).color;
 
@@ -3295,11 +3446,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       const c = getCat(catId);
       const code = (document.getElementById('mCode') && document.getElementById('mCode').value) || '0000';
       box.style.background = c.bg;
-      if (thumbMode === 'image' && thumbData) {
-        box.innerHTML = `<span class="code-pill">${esc(code)}</span><img src="${thumbData}" alt="">`;
-      } else {
-        box.innerHTML = `<span class="code-pill">${esc(code)}</span><span class="thumb-big-ico" style="color:${thumbColor};">${ico(thumbIcon)}</span><span class="thumb-code" style="color:${thumbColor};">${esc(code)}</span>`;
-      }
+      box.innerHTML = `<span class="code-pill">${esc(code)}</span>` + renderThumbInner({
+        code, title: '',
+        thumbData: thumbMode === 'image' ? thumbData : '',
+        thumbIcon, thumbColor
+      });
     }
 
     function renderCatTrigger() {
@@ -3396,7 +3547,23 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <div class="field"><label for="mCode">コード（4桁）</label><input id="mCode" class="inp num" value="${isEdit ? esc(editDoc.code) : generateNextCode(catId, subCode)}"></div>
           <div class="field"><label for="mTitle">資料タイトル</label><input id="mTitle" class="inp" value="${isEdit ? esc(editDoc.title) : ''}" placeholder="例: 初回受付マニュアル"></div>
         </div>
-        <div class="field ${kind !== 'drive' ? 'hidden' : ''}" id="mDriveField"><label for="mUrl">Google Drive URL / ID</label><input id="mUrl" class="inp" value="${isEdit ? esc(editDoc.url) : ''}" placeholder="https://docs.google.com/..."></div>
+        <div class="field" id="mDriveFolderField">
+          <div class="field-lbl-row">
+            <label for="mFolderUrl">Googleドライブ フォルダURL</label>
+            <button type="button" class="inline-open-btn" id="mOpenFolderBtn">${ico('folder', 'ico-sm')}<span>開く</span></button>
+          </div>
+          <input id="mFolderUrl" class="inp" value="${isEdit ? esc(editDoc.folderUrl || '') : ''}" placeholder="https://drive.google.com/drive/folders/...">
+        </div>
+        <div class="field ${kind !== 'drive' ? 'hidden' : ''}" id="mDriveField">
+          <div class="field-lbl-row">
+            <label for="mUrl">原本へのリンク（シート / ドキュメント / PDF）</label>
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+              <span class="field-type-chip" id="mUrlTypeChip"></span>
+              <button type="button" class="inline-open-btn" id="mOpenOriginBtn">${ico('ext', 'ico-sm')}<span>開く</span></button>
+            </div>
+          </div>
+          <input id="mUrl" class="inp" value="${isEdit ? esc(editDoc.url || '') : ''}" placeholder="https://docs.google.com/spreadsheets/... や /document/...">
+        </div>
         ${!isEdit ? `<div class="field ${kind !== 'step' ? 'hidden' : ''}" id="mStepField">
           <span class="field-lbl">テンプレートから始める</span>
           <div class="tpl-grid" id="mStepTpls">
@@ -3450,11 +3617,13 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             editDoc.catId = catId;
             editDoc.sub = subName;
             editDoc.updatedAt = todayStr();
-            if (kind === 'drive') editDoc.url = document.getElementById('mUrl').value.trim();
+            editDoc.folderUrl = normalizeDriveUrl(document.getElementById('mFolderUrl').value, 'folder');
+            if (kind === 'drive') editDoc.url = normalizeDriveUrl(document.getElementById('mUrl').value, 'origin');
             if (kind === 'html') editDoc.html = sanitizeHtml(document.getElementById('mHtml').value);
             editDoc.thumbIcon = thumbIcon;
             editDoc.thumbColor = thumbColor;
             editDoc.thumbData = thumbMode === 'image' ? thumbData : '';
+            editDoc.thumbDriveUrl = thumbMode === 'image' ? thumbDriveUrl : '';
             saveState(); render(); toast('変更を保存しました');
           } else {
             const doc = {
@@ -3464,7 +3633,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
               pageCount: 1,
               thumbIcon, thumbColor,
               thumbData: thumbMode === 'image' ? thumbData : '',
-              url: kind === 'drive' ? document.getElementById('mUrl').value.trim() : '',
+              thumbDriveUrl: thumbMode === 'image' ? thumbDriveUrl : '',
+              folderUrl: normalizeDriveUrl(document.getElementById('mFolderUrl').value, 'folder'),
+              url: kind === 'drive' ? normalizeDriveUrl(document.getElementById('mUrl').value, 'origin') : '',
               html: kind === 'html' ? sanitizeHtml(document.getElementById('mHtml').value) : '',
               blocks: kind === 'step' ? buildStepTemplateBlocks(stepTpl) : []
             };
@@ -3482,6 +3653,36 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     renderSubButtons();
     renderThumbPreview();
     document.getElementById('mCatTrigger').addEventListener('click', openSubCategoryPicker);
+
+    const syncOriginTypeUi = () => {
+      const inp = document.getElementById('mUrl');
+      const chip = document.getElementById('mUrlTypeChip');
+      const openBtn = document.getElementById('mOpenOriginBtn');
+      const val = inp ? normalizeDriveUrl(inp.value, 'origin') : '';
+      if (chip) {
+        if (!val) { chip.classList.add('hidden'); }
+        else {
+          const m = getOriginLinkMeta(val);
+          chip.classList.remove('hidden');
+          chip.style.background = m.bg;
+          chip.style.color = m.color;
+          chip.innerHTML = `${ico(m.icon, 'ico-sm')}<span>${esc(m.short)}</span>`;
+        }
+      }
+      if (openBtn) openBtn.classList.toggle('hidden', !val);
+    };
+    const syncFolderOpenUi = () => {
+      const inp = document.getElementById('mFolderUrl');
+      const openBtn = document.getElementById('mOpenFolderBtn');
+      const val = inp ? normalizeDriveUrl(inp.value, 'folder') : '';
+      if (openBtn) openBtn.classList.toggle('hidden', !val);
+    };
+    syncOriginTypeUi();
+    syncFolderOpenUi();
+    document.getElementById('mUrl').addEventListener('input', syncOriginTypeUi);
+    document.getElementById('mFolderUrl').addEventListener('input', syncFolderOpenUi);
+    document.getElementById('mOpenOriginBtn').addEventListener('click', () => openExternalUrl(document.getElementById('mUrl').value, 'origin'));
+    document.getElementById('mOpenFolderBtn').addEventListener('click', () => openExternalUrl(document.getElementById('mFolderUrl').value, 'folder'));
 
     document.getElementById('mCode').addEventListener('input', renderThumbPreview);
     document.getElementById('mSaveSubBtn').addEventListener('click', () => {
@@ -3552,6 +3753,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           google.script.run
             .withSuccessHandler(res => {
               thumbData = res.previewUrl || dataUrl;
+              thumbDriveUrl = res.url || '';
               if (res.folderUrl) {
                 state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
               }
@@ -3566,7 +3768,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     const tf = document.getElementById('mThumbFile');
     if (tf) tf.addEventListener('change', () => { if (tf.files && tf.files[0]) handleThumbFile(tf.files[0]); });
     const tc = document.getElementById('mThumbClear');
-    if (tc) tc.addEventListener('click', () => { thumbData = ''; thumbMode = 'icon'; renderThumbPreview(); });
+    if (tc) tc.addEventListener('click', () => { thumbData = ''; thumbDriveUrl = ''; thumbMode = 'icon'; renderThumbPreview(); });
     const td = document.getElementById('mThumbDrop');
     if (td) {
       td.addEventListener('dragover', e => { e.preventDefault(); td.classList.add('is-over'); });
@@ -3740,7 +3942,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       } else {
         const links = state.resourceLinks || {};
         const openDriveOrWarn = (url, label) => {
-          if (url) window.open(url, '_blank', 'noopener');
+          if (url) openExternalUrl(url, 'origin');
           else toast(`${label}のURLはGAS接続後に自動で有効になります`);
         };
         document.getElementById('openFolderLinkBtn').addEventListener('click', () => openDriveOrWarn(links.imageFolderUrl, '保存先フォルダ'));
