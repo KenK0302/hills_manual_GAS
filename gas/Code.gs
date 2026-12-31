@@ -11,6 +11,7 @@ const PROP_DB_SHEET_ID = 'PORTAL_DB_SHEET_ID';
 const PROP_IMAGE_FOLDER_ID = 'PORTAL_IMAGE_FOLDER_ID';
 const PROP_STATE_FILE_ID = 'PORTAL_STATE_FILE_ID';
 const PROP_EDITORS_LIST = 'PORTAL_EDITORS_LIST';
+const FAVICON_URL = 'https://drive.google.com/uc?id=1yV7EbFUTBPhbJM94v5v3zYWDq-wQjxax&.png';
 const SHEET_MANUALS = 'Manuals';
 const SHEET_STEPS = 'Steps';
 const SHEET_HTML = 'HtmlAssets';
@@ -24,9 +25,9 @@ function doGet() {
   const out = HtmlService.createTemplateFromFile('index')
     .evaluate()
     .setTitle('Manual_ | 業務マニュアルポータル')
+    .setFaviconUrl(FAVICON_URL)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0');
-  // 公開PNG/ICO URLを用意する場合は out.setFaviconUrl('https://...') でタブ側にも反映可能
   return out;
 }
 
