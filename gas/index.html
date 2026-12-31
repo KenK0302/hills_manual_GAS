@@ -1223,7 +1223,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .inp:focus { border-color: var(--blue); outline: none; }
 
 @media screen and (max-width: 720px) {
-  .step-with-img { grid-template-columns: minmax(0, 1fr); }
+  .step-with-img:not(.in-paper) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .dropzone {
@@ -1989,9 +1989,89 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
   .main { padding: 12px 12px 32px; }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
-  .block-grid { grid-template-columns: minmax(0, 1fr); }
-  .pblock, .pblock.is-half { grid-column: span 1; }
+  /* A4用紙（.a4-paper）内は印刷と同じ段組を維持し、画面と印刷の見た目を完全一致させる */
+  .block-grid:not(.in-paper) { grid-template-columns: minmax(0, 1fr); }
+  .pblock:not(.in-paper), .pblock.is-half:not(.in-paper) { grid-column: span 1; }
   .cat-modal-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== 印刷範囲選択モーダル用 ===== */
+.print-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.print-cat-group {
+  background: var(--well);
+  border-radius: var(--r-card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.print-chk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.print-chk-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.print-sub-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 22px;
+}
+.print-sub-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border-radius: var(--r-pill);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+  cursor: pointer;
+}
+.print-sub-chip input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.print-opt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.print-opt-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.print-opt-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
 }
 
 @media screen and (max-width: 520px) {
@@ -2798,8 +2878,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     </body></html>`;
   }
 
-  function safePrint() {
-    const html = buildStandalonePrintHtml();
+  function safePrint(customHtml) {
+    const html = (typeof customHtml === 'string' && customHtml) ? customHtml : buildStandalonePrintHtml();
     let opened = false;
     try {
       const win = window.open('', '_blank', 'width=1024,height=768');
@@ -2812,7 +2892,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     } catch (e) {}
 
     if (!opened) {
-      // プレビューiframeやポップアップブロック時：ダウンロード or 現画面印刷を提供
       openModal({
         title: '印刷・PDF出力',
         bodyHtml: `
@@ -2835,6 +2914,341 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         ]
       });
     }
+  }
+
+  /* ===== トップページ（一覧）の選択印刷（全体／大カテゴリ／小分類） ===== */
+  function buildCatalogPrintHtml({ scope, selectedCatIds, selectedSubKeys, layout, orientation, breakPerCat, includeArchive }) {
+    const allDocs = state.docs
+      .filter(d => includeArchive ? true : !d.archived)
+      .sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+
+    const groups = [];
+    getCategories().forEach(c => {
+      let items = allDocs.filter(d => d.catId === c.id);
+      if (scope === 'cat') {
+        if (!selectedCatIds.has(c.id)) return;
+      } else if (scope === 'sub') {
+        items = items.filter(d => selectedSubKeys.has(`${c.id}::${d.sub || '一般'}`));
+        if (!items.length) return;
+      } else {
+        if (!items.length) return;
+      }
+      groups.push({ cat: c, items });
+    });
+
+    const totalDocs = groups.reduce((s, g) => s + g.items.length, 0);
+    const scopeLabel = scope === 'all'
+      ? 'すべてのカテゴリ'
+      : (scope === 'cat' ? `大カテゴリ選択（${groups.length}カテゴリ）` : `小分類選択（${selectedSubKeys.size}小分類）`);
+
+    const sectionHtml = groups.map((g, gi) => {
+      const { cat: c, items } = g;
+      let inner = '';
+      if (!items.length) {
+        inner = `<div style="padding:10px 12px;color:#64748b;font-size:12px;">登録されている資料はありません</div>`;
+      } else if (layout === 'table') {
+        inner = `<table class="cp-tbl">
+          <thead><tr>
+            <th style="width:68px;">コード</th>
+            <th>資料タイトル</th>
+            <th style="width:110px;">小分類</th>
+            <th style="width:64px;">種別</th>
+            <th style="width:118px;">担当 / 更新日</th>
+          </tr></thead>
+          <tbody>${items.map(d => `<tr>
+            <td class="num" style="font-weight:800;font-size:14px;color:${c.color};">${esc(d.code)}</td>
+            <td style="font-weight:700;">${esc(d.title)}${d.archived ? ' <span class="cp-arc">保管</span>' : ''}</td>
+            <td><span class="cp-sub" style="background:${c.tagBg};color:${c.color};">${esc(d.sub || '一般')}</span></td>
+            <td>${d.kind === 'step' ? '手順書' : (d.kind === 'html' ? 'HTML' : '原本')}</td>
+            <td style="font-size:10.5px;color:#64748b;">${esc(d.owner)}/${esc(d.updatedAt)}</td>
+          </tr>`).join('')}</tbody>
+        </table>`;
+      } else if (layout === 'grid') {
+        inner = `<div class="cp-grid ${orientation === 'landscape' ? 'is-land' : ''}">${items.map(d => `
+          <div class="cp-card">
+            <div class="cp-card-top" style="background:${c.bg};color:${d.thumbColor || c.color};">
+              <span class="cp-code num">${esc(d.code)}</span>
+              ${ico(d.thumbIcon || c.icon, 'ico')}
+            </div>
+            <div class="cp-card-title">${esc(d.title)}</div>
+            <div class="cp-card-meta">
+              <span class="cp-sub" style="background:${c.tagBg};color:${c.color};">${esc(d.sub || '一般')}</span>
+              <span>${d.kind === 'step' ? '手順' : (d.kind === 'html' ? 'HTML' : '原本')}</span>
+            </div>
+          </div>`).join('')}</div>`;
+      } else {
+        const subs = [...new Set(items.map(i => i.sub || '一般'))];
+        inner = `<div class="cp-tree">${subs.map(sub => {
+          const sItems = items.filter(i => (i.sub || '一般') === sub);
+          return `<div class="cp-tree-grp">
+            <div class="cp-tree-title"><span class="cp-dot" style="background:${c.color};"></span>${esc(sub)}（${sItems.length}件）</div>
+            ${sItems.map(d => `<div class="cp-tree-row">
+              <span><strong class="num" style="color:${c.color};margin-right:8px;">${esc(d.code)}</strong>${esc(d.title)}${d.archived ? ' <span class="cp-arc">保管</span>' : ''}</span>
+              <span style="color:#64748b;font-size:10.5px;">${d.kind === 'step' ? '手順' : (d.kind === 'html' ? 'HTML' : '原本')} ・ ${esc(d.updatedAt)}</span>
+            </div>`).join('')}
+          </div>`;
+        }).join('')}</div>`;
+      }
+
+      return `<section class="cp-sec ${breakPerCat && gi > 0 ? 'cp-break' : ''}">
+        <div class="cp-sec-head" style="background:${c.bg};border-left:4px solid ${c.color};">
+          <span style="font-weight:900;font-size:14px;color:#0f172a;">${esc(c.name)}</span>
+          <span class="cp-cnt">${items.length} 件</span>
+        </div>
+        ${inner}
+      </section>`;
+    }).join('');
+
+    const pageSize = orientation === 'landscape' ? 'A4 landscape' : 'A4 portrait';
+    return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+      <title>Manual_ 一覧印刷（${esc(scopeLabel)}）</title>
+      <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+      <style>
+        *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+        body{margin:0;padding:18px;background:#f1f5f9;color:#0f172a;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-size:12px;}
+        .num{font-family:"Barlow Condensed",sans-serif;}
+        .sheet{background:#fff;max-width:${orientation === 'landscape' ? '1060px' : '794px'};margin:0 auto;padding:24px 26px;border-radius:8px;box-shadow:0 4px 20px -8px rgba(15,23,42,.16);}
+        .no-print-bar{text-align:center;margin-bottom:14px;}
+        .no-print-bar button{background:#0f172a;color:#fff;border:none;border-radius:999px;padding:9px 22px;font-weight:700;cursor:pointer;}
+        .cp-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:14px;}
+        .cp-head h1{margin:0;font-size:18px;font-weight:900;}
+        .cp-meta{font-size:11px;color:#475569;text-align:right;line-height:1.5;}
+        .cp-sec{margin-bottom:14px;break-inside:avoid;}
+        .cp-sec.cp-break{page-break-before:always;break-before:page;margin-top:0;}
+        .cp-sec-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-radius:6px;margin-bottom:6px;}
+        .cp-cnt{font-size:11px;font-weight:800;color:#475569;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:999px;}
+        .cp-tbl{width:100%;border-collapse:collapse;font-size:11.5px;}
+        .cp-tbl th{text-align:left;padding:5px 8px;background:#f8fafc;color:#475569;font-size:10.5px;border-bottom:1px solid #cbd5e1;}
+        .cp-tbl td{padding:5px 8px;border-bottom:1px solid #e2e8f0;vertical-align:middle;}
+        .cp-tbl tr{break-inside:avoid;}
+        .cp-sub{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;}
+        .cp-arc{display:inline-block;background:#fef3c7;color:#92400e;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px;}
+        .cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+        .cp-grid.is-land{grid-template-columns:repeat(4,minmax(0,1fr));}
+        .cp-card{border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;break-inside:avoid;background:#fff;}
+        .cp-card-top{height:50px;display:flex;align-items:center;justify-content:center;position:relative;}
+        .cp-card-top svg{width:24px;height:24px;}
+        .cp-code{position:absolute;top:4px;left:6px;background:rgba(255,255,255,.92);padding:0 5px;border-radius:4px;font-size:11px;font-weight:800;color:#0f172a;}
+        .cp-card-title{padding:6px 8px 3px;font-size:11px;font-weight:800;line-height:1.35;}
+        .cp-card-meta{padding:0 8px 6px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#64748b;}
+        .cp-tree{display:flex;flex-direction:column;gap:8px;padding:2px 4px;}
+        .cp-tree-title{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#334155;margin-bottom:3px;}
+        .cp-dot{width:8px;height:8px;border-radius:999px;display:inline-block;}
+        .cp-tree-row{display:flex;justify-content:space-between;gap:8px;padding:4px 8px 4px 14px;border-bottom:1px dashed #e2e8f0;font-size:11.5px;break-inside:avoid;}
+        .cp-foot{margin-top:14px;padding-top:6px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:10px;color:#64748b;}
+        @media print{
+          @page{size:${pageSize};margin:10mm;}
+          body{padding:0;background:#fff;}
+          .no-print-bar{display:none!important;}
+          .sheet{max-width:none;padding:0;box-shadow:none;border-radius:0;}
+          .cp-sec{break-inside:auto;}
+        }
+      </style></head><body>
+      <div class="no-print-bar"><button onclick="window.print()">この一覧を印刷 / PDF保存</button></div>
+      <div class="sheet">
+        <div class="cp-head">
+          <h1>Manual_ 業務マニュアル一覧</h1>
+          <div class="cp-meta">印刷範囲：${esc(scopeLabel)}（全${totalDocs}件）<br>出力日：${todayStr()}</div>
+        </div>
+        ${sectionHtml || '<div style="padding:20px;text-align:center;color:#64748b;">対象資料がありません</div>'}
+        <div class="cp-foot"><span>Manual_ 業務マニュアルポータル</span><span>${esc(scopeLabel)} / ${todayStr()}</span></div>
+      </div>
+      <script>window.addEventListener('load',function(){setTimeout(function(){try{window.print();}catch(e){}},200);});<\/script>
+      </body></html>`;
+  }
+
+  function openCatalogPrintModal() {
+    let scope = ui.selectedCat ? 'cat' : 'all'; // all | cat | sub
+    let layout = 'table'; // table | grid | tree
+    let orientation = 'portrait'; // portrait | landscape
+    let breakPerCat = false;
+    let includeArchive = !!ui.showArchive;
+
+    const cats = getCategories();
+    const selectedCatIds = new Set(ui.selectedCat ? [ui.selectedCat] : cats.map(c => c.id));
+    const selectedSubKeys = new Set();
+
+    const getAvailableSubs = (catId) => {
+      const fromMaster = getSubList(catId).map(s => s.name);
+      const fromDocs = state.docs
+        .filter(d => d.catId === catId && (includeArchive ? true : !d.archived))
+        .map(d => d.sub || '一般');
+      return [...new Set([...fromMaster, ...fromDocs])];
+    };
+    cats.forEach(c => {
+      if (ui.selectedCat && c.id !== ui.selectedCat) return;
+      getAvailableSubs(c.id).forEach(sub => selectedSubKeys.add(`${c.id}::${sub}`));
+    });
+
+    function calcCounts() {
+      const pool = state.docs.filter(d => includeArchive ? true : !d.archived);
+      let docCount = 0;
+      let catCount = 0;
+      cats.forEach(c => {
+        const items = pool.filter(d => d.catId === c.id);
+        if (scope === 'all') {
+          if (items.length) { catCount++; docCount += items.length; }
+        } else if (scope === 'cat') {
+          if (selectedCatIds.has(c.id)) { catCount++; docCount += items.length; }
+        } else {
+          const hit = items.filter(d => selectedSubKeys.has(`${c.id}::${d.sub || '一般'}`));
+          if (hit.length) { catCount++; docCount += hit.length; }
+        }
+      });
+      return { catCount, docCount };
+    }
+
+    function draw() {
+      const pool = state.docs.filter(d => includeArchive ? true : !d.archived);
+      const { catCount, docCount } = calcCounts();
+
+      let pickHtml = '';
+      if (scope === 'cat') {
+        pickHtml = `<div class="tsv-section-head">
+            <span class="tsv-hint">印刷する大カテゴリにチェックを入れてください</span>
+            <div class="tsv-actions">
+              <button type="button" class="btn-soft" style="min-height:26px;font-size:11px;" id="cpAllOn">全選択</button>
+              <button type="button" class="btn-soft" style="min-height:26px;font-size:11px;" id="cpAllOff">全解除</button>
+            </div>
+          </div>
+          <div class="print-pick-list">${cats.map(c => {
+            const cnt = pool.filter(d => d.catId === c.id).length;
+            return `<label class="print-cat-group print-chk-row">
+              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                <input type="checkbox" data-cp-cat="${c.id}" ${selectedCatIds.has(c.id) ? 'checked' : ''}>
+                <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+                <span>${esc(c.name)}</span>
+              </span>
+              <span class="count-chip">${cnt}件</span>
+            </label>`;
+          }).join('')}</div>`;
+      } else if (scope === 'sub') {
+        pickHtml = `<div class="tsv-section-head">
+            <span class="tsv-hint">印刷する小分類にチェックを入れてください</span>
+            <div class="tsv-actions">
+              <button type="button" class="btn-soft" style="min-height:26px;font-size:11px;" id="cpAllOn">全選択</button>
+              <button type="button" class="btn-soft" style="min-height:26px;font-size:11px;" id="cpAllOff">全解除</button>
+            </div>
+          </div>
+          <div class="print-pick-list">${cats.map(c => {
+            const subs = getAvailableSubs(c.id);
+            const allChecked = subs.length > 0 && subs.every(sub => selectedSubKeys.has(`${c.id}::${sub}`));
+            return `<div class="print-cat-group">
+              <label class="print-chk-row">
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <input type="checkbox" data-cp-subgrp="${c.id}" ${allChecked ? 'checked' : ''}>
+                  <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+                  <span>${esc(c.name)}</span>
+                </span>
+              </label>
+              <div class="print-sub-grid">${subs.map(sub => {
+                const key = `${c.id}::${sub}`;
+                const cnt = pool.filter(d => d.catId === c.id && (d.sub || '一般') === sub).length;
+                return `<label class="print-sub-chip">
+                  <input type="checkbox" data-cp-sub="${esc(key)}" ${selectedSubKeys.has(key) ? 'checked' : ''}>
+                  <span>${esc(sub)} (${cnt})</span>
+                </label>`;
+              }).join('')}</div>
+            </div>`;
+          }).join('')}</div>`;
+      } else {
+        pickHtml = `<div class="tsv-hint">現在登録されているすべてのカテゴリ（折りたたみ状態に関わらず全件）をまとめて印刷します。</div>`;
+      }
+
+      openModal({
+        title: '印刷範囲を選択',
+        wide: true,
+        bodyHtml: `
+          <div class="tab-row" id="cpScopeTabs">
+            <button type="button" data-sc="all" class="${scope === 'all' ? 'active' : ''}">すべて</button>
+            <button type="button" data-sc="cat" class="${scope === 'cat' ? 'active' : ''}">大カテゴリごと</button>
+            <button type="button" data-sc="sub" class="${scope === 'sub' ? 'active' : ''}">小分類ごと</button>
+          </div>
+          <div class="tsv-section">${pickHtml}</div>
+          <div class="tsv-section">
+            <span class="field-lbl">レイアウト・用紙</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <div class="seg-choice" id="cpLayoutSeg">
+                <button type="button" data-ly="table" class="${layout === 'table' ? 'active' : ''}">一覧表</button>
+                <button type="button" data-ly="grid" class="${layout === 'grid' ? 'active' : ''}">カード</button>
+                <button type="button" data-ly="tree" class="${layout === 'tree' ? 'active' : ''}">目次ツリー</button>
+              </div>
+              <div class="seg-choice" id="cpOrientSeg">
+                <button type="button" data-or="portrait" class="${orientation === 'portrait' ? 'active' : ''}">A4縦</button>
+                <button type="button" data-or="landscape" class="${orientation === 'landscape' ? 'active' : ''}">A4横</button>
+              </div>
+            </div>
+            <div class="print-opt-row">
+              <label><input type="checkbox" id="cpBreakChk" ${breakPerCat ? 'checked' : ''}>大カテゴリごとに改ページ</label>
+              <label><input type="checkbox" id="cpArcChk" ${includeArchive ? 'checked' : ''}>アーカイブ資料も含める</label>
+            </div>
+          </div>
+          <div class="tsv-summary ${docCount > 0 ? 'is-ok' : 'is-error'}" id="cpSummary">
+            ${docCount > 0
+              ? `<strong>出力対象</strong><span>大カテゴリ ${catCount}件</span><span>資料 ${docCount}件</span>`
+              : '出力対象の資料がありません。チェックを見直してください。'}
+          </div>
+        `,
+        buttons: [
+          { label: 'キャンセル' },
+          { label: '印刷・PDF出力', cls: 'btn-dark', onClick: () => {
+            if (calcCounts().docCount === 0) { toast('印刷対象を選択してください'); return false; }
+            const html = buildCatalogPrintHtml({ scope, selectedCatIds, selectedSubKeys, layout, orientation, breakPerCat, includeArchive });
+            setTimeout(() => safePrint(html), 40);
+          }}
+        ]
+      });
+
+      document.querySelectorAll('#cpScopeTabs button').forEach(b => {
+        b.addEventListener('click', () => { scope = b.getAttribute('data-sc'); draw(); });
+      });
+      document.querySelectorAll('#cpLayoutSeg button').forEach(b => {
+        b.addEventListener('click', () => { layout = b.getAttribute('data-ly'); draw(); });
+      });
+      document.querySelectorAll('#cpOrientSeg button').forEach(b => {
+        b.addEventListener('click', () => { orientation = b.getAttribute('data-or'); draw(); });
+      });
+      document.getElementById('cpBreakChk').addEventListener('change', e => { breakPerCat = e.target.checked; });
+      document.getElementById('cpArcChk').addEventListener('change', e => { includeArchive = e.target.checked; draw(); });
+
+      const onAll = document.getElementById('cpAllOn');
+      const offAll = document.getElementById('cpAllOff');
+      if (onAll) onAll.addEventListener('click', () => {
+        if (scope === 'cat') cats.forEach(c => selectedCatIds.add(c.id));
+        else cats.forEach(c => getAvailableSubs(c.id).forEach(sub => selectedSubKeys.add(`${c.id}::${sub}`)));
+        draw();
+      });
+      if (offAll) offAll.addEventListener('click', () => {
+        if (scope === 'cat') selectedCatIds.clear();
+        else selectedSubKeys.clear();
+        draw();
+      });
+      document.querySelectorAll('[data-cp-cat]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const cid = chk.getAttribute('data-cp-cat');
+          if (chk.checked) selectedCatIds.add(cid); else selectedCatIds.delete(cid);
+          draw();
+        });
+      });
+      document.querySelectorAll('[data-cp-subgrp]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const cid = chk.getAttribute('data-cp-subgrp');
+          getAvailableSubs(cid).forEach(sub => {
+            const k = `${cid}::${sub}`;
+            if (chk.checked) selectedSubKeys.add(k); else selectedSubKeys.delete(k);
+          });
+          draw();
+        });
+      });
+      document.querySelectorAll('[data-cp-sub]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const k = chk.getAttribute('data-cp-sub');
+          if (chk.checked) selectedSubKeys.add(k); else selectedSubKeys.delete(k);
+          draw();
+        });
+      });
+    }
+    draw();
   }
 
   function kindPillHtml(kind) {
@@ -3123,7 +3537,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             <span class="doc-meta">${pg} / ${pages.length}</span>
           </div>`}
           ${pages.length > 1 ? `<div class="a4-page-meta no-print"><span>${pg} / ${pages.length} ページ</span></div>` : ''}
-          <div class="block-grid">${items.map(b => {
+          <div class="block-grid in-paper">${items.map(b => {
             if (b.type === 'step') stepNo++;
             const badge = b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : (b.type === 'caution' ? `<span class="count-chip" style="color:#b45309;background:#fef3c7;">注意</span>` : `<span class="count-chip">${b.type === 'checklist' ? 'チェック' : '画像'}</span>`);
             let inner = '';
@@ -3132,11 +3546,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             } else if (b.type === 'image') {
               inner = (b.img ? `<img src="${b.img}" style="max-width:100%;border-radius:8px;">` : '') + (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>` : '');
             } else if (b.img) {
-              inner = `<div class="step-with-img"><div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div><div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div></div>`;
+              inner = `<div class="step-with-img in-paper"><div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div><div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div></div>`;
             } else {
               inner = `<div style="color:var(--sub);white-space:pre-wrap;">${esc(b.body)}</div>`;
             }
-            return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}">
+            return `<div class="pblock in-paper ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''}">
               <div>${badge}</div>
               <div style="font-size:14.5px;font-weight:900;">${esc(b.title)}</div>
               ${inner}
@@ -3195,7 +3609,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     }
 
     document.getElementById('backCatalogBtn').addEventListener('click', () => { ui.mode = 'catalog'; render(); });
-    document.getElementById('detailPrintBtn').addEventListener('click', safePrint);
+    document.getElementById('detailPrintBtn') && document.getElementById('detailPrintBtn').addEventListener('click', () => safePrint());
     const em = document.getElementById('detailEditMetaBtn');
     if (em) em.addEventListener('click', () => openCreateModal(d.catId, d));
     main.querySelectorAll('[data-open-ext]').forEach(btn => {
@@ -3567,7 +3981,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           `<div style="font-weight:900;font-size:13px;">${esc(b.title)}</div>` +
           (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;">${esc(b.body)}</div>` : '');
       } else if (b.img) {
-        bodyHtml += `<div class="step-with-img">
+        bodyHtml += `<div class="step-with-img in-paper">
           <div><div style="font-weight:900;font-size:13.5px;margin-bottom:2px;">${esc(b.title)}</div><div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div></div>
           <div class="step-img-box"><img src="${b.img}" alt="${esc(b.title)}"></div>
         </div>`;
@@ -3576,7 +3990,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div>` : '');
       }
 
-      return `<div class="pblock ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} is-compact-print" draggable="true" data-bid="${b.id}" data-page="${pageNo}" title="ドラッグで移動／ダブルクリックで編集">
+      return `<div class="pblock in-paper ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} is-compact-print" draggable="true" data-bid="${b.id}" data-page="${pageNo}" title="ドラッグで移動／ダブルクリックで編集">
         <div class="pblock-bar no-print">
           <button type="button" data-edit-b="${b.id}" aria-label="編集">${ico('edit', 'ico-sm')}<span>編集</span></button>
           ${movePageBtn}
@@ -3607,7 +4021,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <div class="a4-drop-zone ${pageItems.length === 0 ? 'is-empty' : ''}" data-page-drop="${pageNo}">
             ${pageItems.length === 0
               ? `ここにブロックをドロップして ${pageNo} ページ目へ配置`
-              : `<div class="block-grid">${pageItems.map((b, i) => renderBlockCard(b, pageNo, i, pageItems)).join('')}</div>`}
+              : `<div class="block-grid in-paper">${pageItems.map((b, i) => renderBlockCard(b, pageNo, i, pageItems)).join('')}</div>`}
           </div>
           <div class="a4-limit-line">ここから下は A4 1枚からはみ出します → ページを追加して移動してください</div>
           ${renderA4FooterHtml(d, pageNo, pages.length)}
@@ -4982,7 +5396,10 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   document.getElementById('archiveToggleBtn').addEventListener('click', () => { ui.showArchive = !ui.showArchive; ui.mode = 'catalog'; render(); });
   document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
   document.getElementById('newBtn').addEventListener('click', () => openCreateModal());
-  document.getElementById('printBtn').addEventListener('click', safePrint);
+  document.getElementById('printBtn').addEventListener('click', () => {
+    if (ui.mode === 'catalog') openCatalogPrintModal();
+    else safePrint();
+  });
   document.getElementById('catFilterBtn').addEventListener('click', openCategoryModal);
   document.getElementById('viewMobileBtn').addEventListener('click', openViewModal);
   document.getElementById('sortBtn').addEventListener('click', () => {
