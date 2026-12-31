@@ -207,6 +207,20 @@ button.btn-icon {
 .ico-lg { width: 24px; height: 24px; flex-shrink: 0; display: inline-block; }
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
+/* ===== 固定ヘッダー群（トップバー＋サブツールバー） ===== */
+.sticky-chrome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, .08);
+}
+
+body {
+  padding-top: var(--chrome-h, 108px);
+}
+
 /* ===== トップバー（線なし・すっきりトーン分離） ===== */
 .topbar {
   background: var(--bar);
@@ -215,9 +229,8 @@ button.btn-icon {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 40;
+  position: relative;
+  z-index: 2;
   box-shadow: 0 1px 0 rgba(15, 23, 42, .04);
 }
 
@@ -354,7 +367,7 @@ button.btn-icon {
   margin: 16px 0 0 16px;
   border-radius: var(--r-panel);
   position: sticky;
-  top: 72px;
+  top: calc(var(--chrome-h, 108px) + 16px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -493,6 +506,24 @@ button.btn-icon {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 140ms ease;
+}
+.cat-panel-head:hover {
+  filter: brightness(0.975);
+}
+
+.cat-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+.cat-panel.is-closed .cat-chevron {
+  transform: rotate(-90deg);
 }
 
 .cat-head-left {
@@ -1622,14 +1653,39 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   top: 756px;
 }
 .a4-foot {
+  position: relative;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid #e2e8f0;
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
   font-size: 10.5px;
   color: var(--muted);
   font-weight: 700;
+}
+.a4-foot-title,
+.a4-foot-page {
+  position: relative;
+  z-index: 1;
+}
+.a4-foot-watermark {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  font-family: var(--font-num);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.08em;
+  color: rgba(15, 23, 42, 0.14);
+  pointer-events: none;
+  user-select: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 /* リアル印刷プレビュー時のブロック：普段は紙そのまま、ホバー時だけ操作バー表示 */
@@ -1941,10 +1997,10 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 /* ===== 印刷 ===== */
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
-  .topbar, .subbar, .sidebar, .builder-bar, .pblock-bar, .dropzone, .no-print, .backdrop, .toast-wrap {
+  .sticky-chrome, .topbar, .subbar, .sidebar, .builder-bar, .pblock-bar, .dropzone, .no-print, .backdrop, .toast-wrap {
     display: none !important;
   }
-  body { background: #ffffff; }
+  body { background: #ffffff; padding-top: 0 !important; }
   .workspace { display: block; }
   .main { padding: 0; }
   .cat-panel, .panel { border: none; padding: 0; break-inside: auto; }
@@ -1955,11 +2011,22 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     padding: 0;
     margin: 0;
     width: auto !important;
-    min-height: 0 !important;
+    min-height: 268mm !important;
     max-width: none !important;
     transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
     page-break-after: always;
     break-after: page;
+  }
+  .a4-paper.is-landscape,
+  .a4-paper.is-real-a4.is-landscape {
+    min-height: 182mm !important;
+  }
+  .a4-foot-watermark {
+    color: rgba(15, 23, 42, 0.15) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .a4-paper-frame { height: auto !important; }
   .a4-limit-line { display: none !important; }
@@ -1972,7 +2039,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 </head>
 <body>
 
-<!-- トップバー -->
+<!-- トップバー＋サブツールバー（まとめて上部固定） -->
+<div class="sticky-chrome no-print" id="stickyChrome">
 <header class="topbar">
   <div class="topbar-left">
     <button class="brand-btn" id="homeBtn" type="button">
@@ -2043,10 +2111,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     <span data-ico="chevronDown"></span>
   </button>
 
+  <button id="toggleAllCatsBtn" type="button" data-tip="カテゴリをまとめて開閉">
+    <span data-ico="chevronDown"></span>
+    <span id="toggleAllCatsLabel">すべて開く</span>
+  </button>
+
   <button id="printBtn" type="button" data-tip="現在の画面を印刷">
     <span data-ico="printer"></span>
     <span>印刷</span>
   </button>
+</div>
 </div>
 
 <!-- ワークスペース -->
@@ -2362,7 +2436,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     mode: 'catalog', // catalog | detail | builder
     activeDocId: null,
     builderMode: 'edit',
-    dragId: null
+    dragId: null,
+    openCats: {} // デフォルトはすべて閉じた状態
   };
 
   function normalizeLoadedState(s) {
@@ -2583,6 +2658,21 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     ta.remove();
   }
 
+  function renderA4FooterHtml(doc, pageNo, totalPages) {
+    return `<div class="a4-foot">
+      <span class="a4-foot-title">${esc(doc.title || '')}</span>
+      <span class="a4-foot-watermark num" aria-hidden="true">${esc(doc.code || '')}</span>
+      <span class="a4-foot-page">${pageNo} / ${totalPages}</span>
+    </div>`;
+  }
+
+  function syncChromeHeight() {
+    const el = document.getElementById('stickyChrome');
+    if (el) {
+      document.documentElement.style.setProperty('--chrome-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    }
+  }
+
   /* ===== 確実印刷（別タブ印刷 ＋ ポップアップ制限時のHTML保存フォールバック） ===== */
   function buildStandalonePrintHtml() {
     const styleEl = document.querySelector('style');
@@ -2595,14 +2685,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       p.classList.remove('is-overflow');
     });
     clone.querySelectorAll('.a4-paper-frame').forEach(f => { f.style.height = 'auto'; });
-    const title = (ui.mode === 'builder' || ui.mode === 'detail') && ui.activeDocId
-      ? ((state.docs.find(d => d.id === ui.activeDocId) || {}).title || 'Manual_')
-      : 'Manual_';
+    const activeDoc = (ui.mode === 'builder' || ui.mode === 'detail') && ui.activeDocId
+      ? state.docs.find(d => d.id === ui.activeDocId)
+      : null;
+    const title = (activeDoc && activeDoc.title) || 'Manual_';
+    const pageSize = (activeDoc && activeDoc.orientation === 'landscape') ? 'A4 landscape' : 'A4 portrait';
     return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>${css}
       body{background:#fff;padding:0;margin:0;}
       .print-only-wrap{padding:0;margin:0 auto;}
       @media screen{body{background:#f1f5f9;padding:24px;}.print-only-wrap{max-width:1123px;}}
-      @media print{@page{size:A4;margin:10mm;}body{background:#fff;padding:0;}.no-print-bar{display:none!important;}}
+      @media print{@page{size:${pageSize};margin:10mm;}body{background:#fff;padding:0;}.no-print-bar{display:none!important;}}
     </style></head><body>
       <div class="no-print-bar" style="text-align:center;margin-bottom:16px;">
         <button onclick="window.print()" style="background:#0f172a;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;">このページを印刷 / PDF保存</button>
@@ -2705,6 +2797,20 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       b.classList.toggle('active', b.getAttribute('data-view') === ui.view && ui.mode === 'catalog');
     });
 
+    const toggleAllBtn = document.getElementById('toggleAllCatsBtn');
+    if (toggleAllBtn) {
+      const canToggleAll = ui.mode === 'catalog' && ui.view !== 'overview' && !ui.selectedCat && !ui.search.trim();
+      toggleAllBtn.classList.toggle('hidden', !canToggleAll);
+      if (canToggleAll) {
+        const visibleCatIds = getCategories().filter(c => activeDocs.some(d => d.catId === c.id) || ui.showArchive).map(c => c.id);
+        const anyOpen = visibleCatIds.some(id => !!ui.openCats[id]);
+        document.getElementById('toggleAllCatsLabel').textContent = anyOpen ? 'すべて閉じる' : 'すべて開く';
+        toggleAllBtn.setAttribute('data-all-open', anyOpen ? '1' : '0');
+        const ic = toggleAllBtn.querySelector('svg');
+        if (ic) ic.style.transform = anyOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
     const nav = document.getElementById('catNav');
     nav.innerHTML = `
       <button type="button" class="cat-item ${!ui.selectedCat && ui.mode === 'catalog' ? 'active' : ''}" data-cat="">
@@ -2785,20 +2891,36 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         }).join('')}</div>`;
       }
 
-      return `<section class="cat-panel">
-        <div class="cat-panel-head" style="background:${c.bg};">
+      const isOpen = !!ui.search.trim() || !!ui.selectedCat || !!ui.openCats[c.id];
+      return `<section class="cat-panel ${isOpen ? '' : 'is-closed'}">
+        <div class="cat-panel-head" style="background:${c.bg};" data-toggle-cat="${c.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="cat-head-left">
+            <span class="cat-chevron">${ico('chevronDown', 'ico-sm')}</span>
             <span class="cat-dot" style="background:${c.color};"></span>
             <h2 class="cat-panel-title">${esc(c.name)}</h2>
             <span class="count-chip">全 ${items.length} 件</span>
           </div>
           ${canEdit() ? `<button type="button" class="btn-add-mini" data-add-cat="${c.id}">${ico('plus', 'ico-sm')}<span>追加</span></button>` : ''}
         </div>
-        ${body}
+        ${isOpen ? body : ''}
       </section>`;
     }).join('');
 
     main.innerHTML = html || `<section class="cat-panel"><div class="empty">条件に合う資料がありません</div></section>`;
+
+    main.querySelectorAll('[data-toggle-cat]').forEach(head => {
+      const toggle = e => {
+        if (e.target.closest('[data-add-cat]')) return;
+        if (ui.selectedCat || ui.search.trim()) return;
+        const cid = head.getAttribute('data-toggle-cat');
+        ui.openCats[cid] = !ui.openCats[cid];
+        render();
+      };
+      head.addEventListener('click', toggle);
+      head.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); }
+      });
+    });
 
     main.querySelectorAll('[data-open-doc]').forEach(el => {
       el.addEventListener('click', e => {
@@ -2916,6 +3038,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
               ${inner}
             </div>`;
           }).join('')}</div>
+          ${renderA4FooterHtml(d, pg, pages.length)}
         </div>`;
       }).join('')}</div>`;
     } else if (d.kind === 'html') {
@@ -3383,7 +3506,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
               : `<div class="block-grid">${pageItems.map((b, i) => renderBlockCard(b, pageNo, i, pageItems)).join('')}</div>`}
           </div>
           <div class="a4-limit-line">ここから下は A4 1枚からはみ出します → ページを追加して移動してください</div>
-          <div class="a4-foot"><span>${esc(d.title)}</span><span>${pageNo} / ${pages.length}</span></div>
+          ${renderA4FooterHtml(d, pageNo, pages.length)}
         </div>
       </div>`;
     }).join('');
@@ -4802,7 +4925,22 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     }
   });
 
+  document.getElementById('toggleAllCatsBtn').addEventListener('click', () => {
+    const activeDocs = state.docs.filter(d => ui.showArchive ? d.archived : !d.archived);
+    const visibleCatIds = getCategories().filter(c => activeDocs.some(d => d.catId === c.id) || ui.showArchive).map(c => c.id);
+    const anyOpen = visibleCatIds.some(id => !!ui.openCats[id]);
+    ui.openCats = {};
+    if (!anyOpen) visibleCatIds.forEach(id => { ui.openCats[id] = true; });
+    render();
+  });
+
+  window.addEventListener('resize', syncChromeHeight);
+  if (typeof ResizeObserver !== 'undefined') {
+    const scEl = document.getElementById('stickyChrome');
+    if (scEl) new ResizeObserver(syncChromeHeight).observe(scEl);
+  }
   applyUiMaster();
+  syncChromeHeight();
   render();
 
   // GAS実環境：バックエンド（Google Drive）から最新データ＆権限を自動読込
