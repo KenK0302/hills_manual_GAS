@@ -9,6 +9,7 @@
 
 const PROP_DB_SHEET_ID = 'PORTAL_DB_SHEET_ID';
 const PROP_IMAGE_FOLDER_ID = 'PORTAL_IMAGE_FOLDER_ID';
+const PROP_STATE_FILE_ID = 'PORTAL_STATE_FILE_ID';
 const PROP_EDITORS_LIST = 'PORTAL_EDITORS_LIST';
 const SHEET_MANUALS = 'Manuals';
 const SHEET_STEPS = 'Steps';
@@ -77,17 +78,30 @@ function setupPortalResources() {
   }
 
   let folderId = props.getProperty(PROP_IMAGE_FOLDER_ID);
+  let folder;
   if (!folderId) {
-    const folder = DriveApp.createFolder('業務マニュアルポータル_画像資産');
+    folder = DriveApp.createFolder('業務マニュアルポータル_画像資産');
     folderId = folder.getId();
     props.setProperty(PROP_IMAGE_FOLDER_ID, folderId);
+  } else {
+    folder = DriveApp.getFolderById(folderId);
+  }
+  setSharedView_(folder);
+
+  // ポータル全体のJSON状態保存先（ScriptProperties 9KB上限を回避）
+  let stateFileId = props.getProperty(PROP_STATE_FILE_ID);
+  if (!stateFileId) {
+    const sf = folder.createFile('portal_state.json', '{}', MimeType.PLAIN_TEXT);
+    stateFileId = sf.getId();
+    props.setProperty(PROP_STATE_FILE_ID, stateFileId);
   }
 
   writeLog_('SETUP', ssId, '初期リソースを確認・作成しました');
   return {
     spreadsheetId: ssId,
     spreadsheetUrl: ss.getUrl(),
-    imageFolderId: folderId
+    imageFolderId: folderId,
+    stateFileId: stateFileId
   };
 }
 
@@ -131,20 +145,36 @@ function getAllowedEditors_() {
 }
 
 /**
- * テストデプロイ段階のスナップショット保存（特定ユーザーのみ許可）
+ * ポータル状態をGoogle Drive上のJSONファイルへ保存（9KB制限回避・特定ユーザーのみ）
  */
 function savePortalSnapshot(jsonString) {
   assertEditor_();
   const props = PropertiesService.getScriptProperties();
-  props.setProperty('PORTAL_SNAPSHOT_JSON', String(jsonString || ''));
-  return { ok: true, savedAt: new Date().toISOString() };
+  let stateFileId = props.getProperty(PROP_STATE_FILE_ID);
+  if (!stateFileId) {
+    const res = setupPortalResources();
+    stateFileId = res.stateFileId;
+  }
+  const file = DriveApp.getFileById(stateFileId);
+  file.setContent(String(jsonString || '{}'));
+  writeLog_('SAVE_STATE', stateFileId, 'ポータルデータを保存');
+  return { ok: true, stateFileId: stateFileId, savedAt: new Date().toISOString() };
 }
 
 /**
- * スナップショット読込
+ * Google Drive上のJSONファイルからポータル状態を読込
  */
 function loadPortalSnapshot() {
   const props = PropertiesService.getScriptProperties();
+  const stateFileId = props.getProperty(PROP_STATE_FILE_ID);
+  if (stateFileId) {
+    try {
+      const content = DriveApp.getFileById(stateFileId).getBlob().getDataAsString('UTF-8');
+      if (content && content !== '{}') return content;
+    } catch (e) {
+      console.warn('loadPortalSnapshot Drive failed:', e.message);
+    }
+  }
   return props.getProperty('PORTAL_SNAPSHOT_JSON') || '';
 }
 
@@ -193,7 +223,7 @@ function syncAllDriveMetadata(fileIds) {
 }
 
 /**
- * 手順書ブロック画像を Google Drive に保存
+ * 手順書ブロック画像を Google Drive に保存し、閲覧共有を設定してURLを返す
  */
 function uploadStepImage(base64DataUrl, fileName) {
   assertEditor_();
@@ -210,14 +240,34 @@ function uploadStepImage(base64DataUrl, fileName) {
   }
   const mimeType = match[1];
   const bytes = Utilities.base64Decode(match[2]);
-  const blob = Utilities.newBlob(bytes, mimeType, fileName || ('step_' + Date.now() + '.png'));
+  const safeName = String(fileName || ('step_' + Date.now() + '.jpg')).replace(/[^\w.\-\u3040-\u9fff]/g, '_');
+  const blob = Utilities.newBlob(bytes, mimeType, safeName);
   const file = folder.createFile(blob);
-  writeLog_('UPLOAD_IMAGE', file.getId(), file.getName());
+  const shareMode = setSharedView_(file);
+  writeLog_('UPLOAD_IMAGE', file.getId(), safeName + ' (' + shareMode + ')');
   return {
     fileId: file.getId(),
     url: file.getUrl(),
-    previewUrl: 'https://drive.google.com/uc?export=view&id=' + file.getId()
+    shareMode: shareMode,
+    previewUrl: 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200'
   };
+}
+
+/**
+ * 組織内リンク閲覧（Workspace）、利用不可時はリンク閲覧へフォールバック
+ */
+function setSharedView_(driveItem) {
+  try {
+    driveItem.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+    return 'DOMAIN_WITH_LINK';
+  } catch (e1) {
+    try {
+      driveItem.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return 'ANYONE_WITH_LINK';
+    } catch (e2) {
+      return 'PRIVATE';
+    }
+  }
 }
 
 /**
