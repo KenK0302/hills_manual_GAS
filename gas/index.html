@@ -1170,8 +1170,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
 .modal {
   width: 100%;
-  max-width: 560px;
-  max-height: min(680px, calc(100% - 24px));
+  max-width: 640px;
+  max-height: 92%;
   overflow: hidden;
   background: #ffffff;
   border-radius: var(--r-panel);
@@ -1179,6 +1179,107 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   display: flex;
   flex-direction: column;
 }
+
+/* 重ねモーダル（大カテゴリ選択等） */
+.sub-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .36);
+  z-index: 115;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.sub-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86%;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: var(--r-panel);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, .4);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 4桁コード電卓テンキー */
+.calc-display {
+  width: 100%;
+  height: 62px;
+  border: none;
+  border-radius: 14px;
+  background: var(--well);
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-align: center;
+  padding: 0 16px;
+}
+.calc-display:focus {
+  outline: 2px solid var(--blue);
+  background: #f0f9ff;
+}
+.calc-hit {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--well);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.calc-hit.is-found {
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  cursor: pointer;
+}
+.calc-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.calc-key {
+  min-height: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: 24px;
+  font-weight: 800;
+  padding: 0;
+}
+.calc-key:hover { background: #e2ebf5; }
+.calc-key:active { transform: scale(0.96); }
+.calc-key.is-clear {
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 18px;
+}
+.calc-key.is-clear:hover { background: #ffe4e6; }
+.calc-key.is-back {
+  background: #e2e8f0;
+  color: var(--sub);
+  font-size: 18px;
+}
+.select-field-btn {
+  width: 100%;
+  justify-content: space-between;
+  background: var(--well);
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--text);
+}
+.select-field-btn:hover { background: #e6edf5; }
 
 .modal-head {
   padding: 16px 20px 12px;
@@ -1780,6 +1881,18 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   </div>
 </div>
 
+<!-- 重ねサブモーダル（大カテゴリ選択など） -->
+<div id="subBackdrop" class="sub-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="sub-modal">
+    <div class="modal-head">
+      <h2 id="subModalTitle" class="modal-title"></h2>
+      <button id="subModalCloseBtn" class="btn-icon" type="button" aria-label="閉じる"><span data-ico="x"></span></button>
+    </div>
+    <div id="subModalBody" class="modal-body"></div>
+    <div id="subModalFoot" class="modal-foot"></div>
+  </div>
+</div>
+
 <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
 <script>
@@ -1892,16 +2005,45 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   };
 
   const DEFAULT_SUB_CATS = {
-    c1: [{ code: '1', name: '予約フロー' }, { code: '2', name: '注意事項' }, { code: '3', name: 'システム' }],
-    c2: [{ code: '1', name: '初診問診票' }, { code: '2', name: 'カルテ' }, { code: '3', name: '術後説明' }],
-    c3: [{ code: '1', name: '同意書' }, { code: '2', name: '契約書' }, { code: '3', name: '見積書' }],
-    c4: [{ code: '1', name: 'レジ・売上' }, { code: '2', name: '未収・振込' }],
-    c5: [{ code: '1', name: '事務全般' }],
-    c6: [{ code: '1', name: '棚卸し' }, { code: '2', name: '発注' }],
-    c7: [{ code: '1', name: 'OP介助' }, { code: '2', name: '術後説明' }],
-    c8: [{ code: '1', name: '投稿運用' }],
-    c9: [{ code: '1', name: '研修' }, { code: '2', name: '旧版' }]
+    c1: [
+      { code: '1', name: '予約フロー', icon: 'calendar' },
+      { code: '2', name: '注意事項', icon: 'alert' },
+      { code: '3', name: 'システム', icon: 'monitor' }
+    ],
+    c2: [
+      { code: '1', name: '初診問診票', icon: 'clipboard' },
+      { code: '2', name: 'カルテ', icon: 'fileText' },
+      { code: '3', name: '術後説明', icon: 'heart' }
+    ],
+    c3: [
+      { code: '1', name: '同意書', icon: 'fileCheck' },
+      { code: '2', name: '契約書', icon: 'shield' },
+      { code: '3', name: '見積書', icon: 'calculator' }
+    ],
+    c4: [
+      { code: '1', name: 'レジ・売上', icon: 'wallet' },
+      { code: '2', name: '未収・振込', icon: 'chart' }
+    ],
+    c5: [{ code: '1', name: '事務全般', icon: 'folder' }],
+    c6: [
+      { code: '1', name: '棚卸し', icon: 'box' },
+      { code: '2', name: '発注', icon: 'mail' }
+    ],
+    c7: [
+      { code: '1', name: 'OP介助', icon: 'activity' },
+      { code: '2', name: '術後説明', icon: 'heart' }
+    ],
+    c8: [{ code: '1', name: '投稿運用', icon: 'share' }],
+    c9: [
+      { code: '1', name: '研修', icon: 'users' },
+      { code: '2', name: '旧版', icon: 'clock' }
+    ]
   };
+
+  function getSubIcon(catId, subObj) {
+    if (subObj && subObj.icon && ICONS[subObj.icon]) return subObj.icon;
+    return getCat(catId).icon || 'tag';
+  }
 
   function getCatNum(catId) {
     return String(catId || 'c1').replace(/\D/g, '') || '1';
@@ -2060,6 +2202,94 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.getElementById('backdrop').classList.remove('hidden');
   }
   function closeModal() { document.getElementById('backdrop').classList.add('hidden'); }
+
+  function openSubModal({ title, bodyHtml, buttons }) {
+    document.getElementById('subModalTitle').textContent = title;
+    document.getElementById('subModalBody').innerHTML = bodyHtml || '';
+    const foot = document.getElementById('subModalFoot');
+    foot.innerHTML = '';
+    (buttons || []).forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = b.cls || '';
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => {
+        if (b.onClick && b.onClick() === false) return;
+        closeSubModal();
+      });
+      foot.appendChild(btn);
+    });
+    document.getElementById('subBackdrop').classList.remove('hidden');
+  }
+  function closeSubModal() { document.getElementById('subBackdrop').classList.add('hidden'); }
+
+  /* ===== 確実印刷（別タブ印刷 ＋ ポップアップ制限時のHTML保存フォールバック） ===== */
+  function buildStandalonePrintHtml() {
+    const styleEl = document.querySelector('style');
+    const css = styleEl ? styleEl.textContent : '';
+    const mainEl = document.getElementById('mainArea');
+    const clone = mainEl.cloneNode(true);
+    clone.querySelectorAll('.no-print, .pblock-bar, .a4-limit-line, .card-hover-tools').forEach(el => el.remove());
+    clone.querySelectorAll('.a4-paper').forEach(p => {
+      p.style.transform = 'none';
+      p.classList.remove('is-overflow');
+    });
+    clone.querySelectorAll('.a4-paper-frame').forEach(f => { f.style.height = 'auto'; });
+    const title = (ui.mode === 'builder' || ui.mode === 'detail') && ui.activeDocId
+      ? ((state.docs.find(d => d.id === ui.activeDocId) || {}).title || 'Manual_')
+      : 'Manual_';
+    return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>${css}
+      body{background:#fff;padding:0;margin:0;}
+      .print-only-wrap{padding:0;margin:0 auto;}
+      @media screen{body{background:#f1f5f9;padding:24px;}.print-only-wrap{max-width:1123px;}}
+      @media print{@page{size:A4;margin:10mm;}body{background:#fff;padding:0;}.no-print-bar{display:none!important;}}
+    </style></head><body>
+      <div class="no-print-bar" style="text-align:center;margin-bottom:16px;">
+        <button onclick="window.print()" style="background:#0f172a;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;">このページを印刷 / PDF保存</button>
+      </div>
+      <div class="print-only-wrap">${clone.innerHTML}</div>
+      <script>window.addEventListener('load',function(){setTimeout(function(){try{window.print();}catch(e){}},200);});<\/script>
+    </body></html>`;
+  }
+
+  function safePrint() {
+    const html = buildStandalonePrintHtml();
+    let opened = false;
+    try {
+      const win = window.open('', '_blank', 'width=1024,height=768');
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        opened = true;
+      }
+    } catch (e) {}
+
+    if (!opened) {
+      // プレビューiframeやポップアップブロック時：ダウンロード or 現画面印刷を提供
+      openModal({
+        title: '印刷・PDF出力',
+        bodyHtml: `
+          <div style="font-size:13px;color:var(--sub);line-height:1.6;">
+            現在の表示環境（プレビュー枠／ポップアップ制限）では別タブの印刷画面が自動で開けません。<br>
+            下のボタンから印刷用ファイルを保存してブラウザで開くと、確実にA4印刷・PDF保存できます。
+          </div>`,
+        buttons: [
+          { label: '閉じる' },
+          { label: 'この画面で印刷を試す', onClick: () => { try { window.print(); } catch (e) { toast('印刷がブロックされました'); } } },
+          { label: '印刷用HTMLを保存', cls: 'btn-dark', onClick: () => {
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `manual_print_${todayStr()}.html`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            toast('印刷用HTMLをダウンロードしました');
+          }}
+        ]
+      });
+    }
+  }
 
   function kindPillHtml(kind) {
     if (kind === 'step') return `<span class="origin-pill step">${ico('list', 'ico-sm')}手順</span>`;
@@ -2378,7 +2608,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     }
 
     document.getElementById('backCatalogBtn').addEventListener('click', () => { ui.mode = 'catalog'; render(); });
-    document.getElementById('detailPrintBtn').addEventListener('click', () => window.print());
+    document.getElementById('detailPrintBtn').addEventListener('click', safePrint);
     const em = document.getElementById('detailEditMetaBtn');
     if (em) em.addEventListener('click', () => openCreateModal(d.catId, d));
     const ob = document.getElementById('openOriginBtn');
@@ -2834,7 +3064,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.getElementById('bAddPageBtn').addEventListener('click', () => { d.pageCount = (d.pageCount || 1) + 1; saveState(); render(); toast(`${d.pageCount}ページ目を追加しました`); });
     document.getElementById('bGuideBtn').addEventListener('click', openGuide);
     document.getElementById('bSaveBtn').addEventListener('click', () => { d.updatedAt = todayStr(); saveState(); toast('保存しました'); render(); });
-    document.getElementById('bDoPrintBtn').addEventListener('click', () => window.print());
+    document.getElementById('bDoPrintBtn').addEventListener('click', safePrint);
 
     main.querySelectorAll('[data-del-page]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3016,16 +3246,59 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       }
     }
 
+    function renderCatTrigger() {
+      const c = getCat(catId);
+      const btn = document.getElementById('mCatTrigger');
+      if (btn) {
+        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;">
+          <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+          <span style="font-weight:800;">${esc(c.name)}</span>
+        </span>${ico('chevronDown', 'ico-sm')}`;
+      }
+    }
+
+    function openSubCategoryPicker() {
+      openSubModal({
+        title: '大カテゴリを選択（コード1桁目）',
+        bodyHtml: `<div class="cat-modal-grid">${CATEGORIES.map(c => `<button type="button" class="cat-tile-btn ${c.id === catId ? 'active' : ''}" data-pick-mc="${c.id}">
+          <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+            <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
+          </span>
+        </button>`).join('')}</div>`,
+        buttons: [{ label: '閉じる' }]
+      });
+      document.querySelectorAll('[data-pick-mc]').forEach(b => {
+        b.addEventListener('click', () => {
+          catId = b.getAttribute('data-pick-mc');
+          if (!isEdit) thumbColor = getCat(catId).color;
+          subCode = '';
+          renderCatTrigger();
+          renderSubButtons();
+          renderThumbPreview();
+          closeSubModal();
+        });
+      });
+    }
+
     function renderSubButtons() {
       subList = getSubList(catId);
       if (!subList.find(s => s.code === subCode)) {
         subCode = subList[0].code;
         subName = subList[0].name;
       }
+      const c = getCat(catId);
       const box = document.getElementById('mSubBtns');
       if (!box) return;
-      box.innerHTML = subList.map(s => `<button type="button" class="${s.code === subCode ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-ms="${esc(s.code)}" data-msn="${esc(s.name)}">${esc(s.code)}: ${esc(s.name)}</button>`).join('')
-        + `<button type="button" class="btn-soft" style="min-height:30px;font-size:11.5px;" id="mAddSubBtn">＋ 小分類を追加</button>`;
+      box.innerHTML = subList.map(s => {
+        const sIco = getSubIcon(catId, s);
+        const isSel = s.code === subCode;
+        return `<button type="button" class="${isSel ? 'btn-sky' : 'btn-soft'}" style="min-height:32px;font-size:12px;" data-ms="${esc(s.code)}" data-msn="${esc(s.name)}">
+          <span style="color:${isSel ? 'var(--blue-dark)' : c.color};display:inline-flex;">${ico(sIco, 'ico-sm')}</span>
+          <span>${esc(s.code)}: ${esc(s.name)}</span>
+        </button>`;
+      }).join('')
+        + `<button type="button" class="btn-soft" style="min-height:32px;font-size:12px;" id="mAddSubBtn">${ico('plus', 'ico-sm')}<span>小分類を追加</span></button>`;
       if (!isEdit) {
         const codeInp = document.getElementById('mCode');
         if (codeInp) codeInp.value = generateNextCode(catId, subCode);
@@ -3054,9 +3327,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <button type="button" class="${kind === 'html' ? 'active' : ''}" data-k="html">HTML / CSS</button>
         </div>` : ''}
         <div class="field"><span class="field-lbl">大カテゴリ（コード1桁目）</span>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mCatBtns">
-            ${CATEGORIES.map(c => `<button type="button" class="${c.id === catId ? 'btn-sky' : 'btn-soft'}" style="min-height:30px;font-size:11.5px;" data-mc="${c.id}">${esc(c.name)}</button>`).join('')}
-          </div>
+          <button type="button" class="select-field-btn" id="mCatTrigger"></button>
         </div>
         <div class="field"><span class="field-lbl">小分類（コード2桁目）</span>
           <div style="display:flex;flex-wrap:wrap;gap:6px;" id="mSubBtns"></div>
@@ -3083,7 +3354,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
         <div class="field">
           <span class="field-lbl">サムネイル（画像またはWebアイコン）</span>
-          <div class="thumb" id="mThumbPreview" style="border-radius:10px;height:110px;"></div>
+          <div class="thumb" id="mThumbPreview" style="border-radius:10px;height:110px;flex-shrink:0;"></div>
           <div class="tab-row" id="mThumbTabs" style="margin-top:4px;">
             <button type="button" class="${thumbMode === 'icon' ? 'active' : ''}" data-tm="icon">Webアイコン</button>
             <button type="button" class="${thumbMode === 'image' ? 'active' : ''}" data-tm="image">画像をアップロード</button>
@@ -3151,8 +3422,10 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       ]
     });
 
+    renderCatTrigger();
     renderSubButtons();
     renderThumbPreview();
+    document.getElementById('mCatTrigger').addEventListener('click', openSubCategoryPicker);
 
     document.getElementById('mCode').addEventListener('input', renderThumbPreview);
     document.getElementById('mSaveSubBtn').addEventListener('click', () => {
@@ -3185,19 +3458,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       b.addEventListener('click', () => {
         stepTpl = b.getAttribute('data-tpl');
         document.querySelectorAll('#mStepTpls button').forEach(x => x.classList.toggle('active', x === b));
-      });
-    });
-    document.querySelectorAll('#mCatBtns button').forEach(b => {
-      b.addEventListener('click', () => {
-        catId = b.getAttribute('data-mc');
-        if (!isEdit) thumbColor = getCat(catId).color;
-        document.querySelectorAll('#mCatBtns button').forEach(x => {
-          x.classList.toggle('btn-sky', x === b);
-          x.classList.toggle('btn-soft', x !== b);
-        });
-        subCode = '';
-        renderSubButtons();
-        renderThumbPreview();
       });
     });
     document.querySelectorAll('#mThumbTabs button').forEach(b => {
@@ -3420,21 +3680,87 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
   function openCodeSearch() {
     openModal({
-      title: 'コード検索',
-      bodyHtml: `<div class="field"><label for="codeInp">4桁コード</label><input id="codeInp" class="inp num" style="font-size:20px;" placeholder="例: 1101"></div>`,
+      title: '4桁コード検索',
+      bodyHtml: `
+        <input id="codeInp" class="calc-display" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+        <div id="calcHit" class="calc-hit">番号を入力するか下のキーを押してください</div>
+        <div class="calc-pad" id="calcPad">
+          <button type="button" class="calc-key" data-ck="7">7</button>
+          <button type="button" class="calc-key" data-ck="8">8</button>
+          <button type="button" class="calc-key" data-ck="9">9</button>
+          <button type="button" class="calc-key" data-ck="4">4</button>
+          <button type="button" class="calc-key" data-ck="5">5</button>
+          <button type="button" class="calc-key" data-ck="6">6</button>
+          <button type="button" class="calc-key" data-ck="1">1</button>
+          <button type="button" class="calc-key" data-ck="2">2</button>
+          <button type="button" class="calc-key" data-ck="3">3</button>
+          <button type="button" class="calc-key is-clear" data-ck="C">C</button>
+          <button type="button" class="calc-key" data-ck="0">0</button>
+          <button type="button" class="calc-key is-back" data-ck="BS">⌫</button>
+        </div>
+      `,
       buttons: [
-        { label: 'キャンセル' },
-        { label: '開く', cls: 'btn-dark', onClick: () => {
-          const v = document.getElementById('codeInp').value.trim();
-          const hit = state.docs.find(d => d.code === v);
-          if (!hit) { toast(`コード ${v} は見つかりません`); return false; }
-          ui.activeDocId = hit.id;
-          ui.mode = 'detail';
-          render();
-        }}
+        { label: '閉じる' },
+        { label: '開く', cls: 'btn-dark', onClick: () => submitCode() }
       ]
     });
-    setTimeout(() => { const el = document.getElementById('codeInp'); if (el) el.focus(); }, 60);
+
+    const inp = document.getElementById('codeInp');
+    const hitEl = document.getElementById('calcHit');
+    let matchedDoc = null;
+
+    function updateHit() {
+      const v = inp.value.replace(/\D/g, '').slice(0, 4);
+      if (inp.value !== v) inp.value = v;
+      matchedDoc = v ? state.docs.find(d => d.code === v) : null;
+      if (matchedDoc) {
+        const c = getCat(matchedDoc.catId);
+        hitEl.className = 'calc-hit is-found';
+        hitEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+          <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(matchedDoc.title)}</span>
+        </span><span class="count-chip">Enterで開く</span>`;
+      } else if (v.length > 0) {
+        const partial = state.docs.filter(d => String(d.code || '').startsWith(v)).length;
+        hitEl.className = 'calc-hit';
+        hitEl.textContent = partial > 0 ? `候補 ${partial} 件（続けて入力）` : `コード ${v} は見つかりません`;
+      } else {
+        hitEl.className = 'calc-hit';
+        hitEl.textContent = '番号を入力するか下のキーを押してください';
+      }
+    }
+
+    function submitCode() {
+      const v = inp.value.trim();
+      const hit = state.docs.find(d => d.code === v);
+      if (!hit) { toast(`コード ${v || '(未入力)'} は見つかりません`); return false; }
+      ui.activeDocId = hit.id;
+      ui.mode = 'detail';
+      closeModal();
+      render();
+      return true;
+    }
+
+    inp.addEventListener('input', updateHit);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitCode();
+      }
+    });
+    hitEl.addEventListener('click', () => { if (matchedDoc) submitCode(); });
+    document.querySelectorAll('#calcPad button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-ck');
+        if (k === 'C') inp.value = '';
+        else if (k === 'BS') inp.value = inp.value.slice(0, -1);
+        else if (inp.value.length < 4) inp.value += k;
+        updateHit();
+        inp.focus();
+      });
+    });
+
+    setTimeout(() => { inp.focus(); inp.select(); }, 50);
   }
 
   function openGuide() {
@@ -3497,8 +3823,12 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       e.preventDefault();
       openSearchBar();
     } else if (e.key === 'Escape') {
-      closeSearchBar(false);
-      closeModal();
+      if (!document.getElementById('subBackdrop').classList.contains('hidden')) {
+        closeSubModal();
+      } else {
+        closeSearchBar(false);
+        closeModal();
+      }
     }
   });
 
@@ -3564,7 +3894,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   document.getElementById('archiveToggleBtn').addEventListener('click', () => { ui.showArchive = !ui.showArchive; ui.mode = 'catalog'; render(); });
   document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
   document.getElementById('newBtn').addEventListener('click', () => openCreateModal());
-  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('printBtn').addEventListener('click', safePrint);
   document.getElementById('catFilterBtn').addEventListener('click', openCategoryModal);
   document.getElementById('viewMobileBtn').addEventListener('click', openViewModal);
   document.getElementById('sortBtn').addEventListener('click', () => {
@@ -3587,6 +3917,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   });
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   document.getElementById('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') closeModal(); });
+  document.getElementById('subModalCloseBtn').addEventListener('click', closeSubModal);
+  document.getElementById('subBackdrop').addEventListener('click', e => { if (e.target.id === 'subBackdrop') closeSubModal(); });
 
   // クリップボード画像貼り付け（モーダル編集時に対応）
   document.addEventListener('paste', e => {
