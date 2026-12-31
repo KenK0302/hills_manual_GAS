@@ -160,45 +160,32 @@ button.btn-icon {
   border-radius: var(--r-pill);
 }
 
-/* ===== カスタムツールチップ ===== */
-[data-tip] {
-  position: relative;
-}
-[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(-4px);
-  background: rgba(15, 23, 42, .94);
+/* ===== グローバル・カスタムCSSツールチップ（全画面・モーダル最前面・見切れなし） ===== */
+.global-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  background: #0f172a;
   color: #ffffff;
-  font-size: 11px;
+  font-family: var(--font-jp);
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.3;
-  padding: 5px 10px;
+  line-height: 1.4;
+  padding: 6px 11px;
   border-radius: 8px;
-  white-space: nowrap;
+  max-width: min(360px, calc(100vw - 16px));
+  white-space: normal;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 130ms ease, transform 130ms ease;
-  z-index: 80;
-  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, .35);
+  transform: translateY(-2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, .45);
 }
-[data-tip]:hover::after,
-[data-tip]:focus-visible::after {
+.global-tip.is-show {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-.top-actions [data-tip]:last-child::after,
-.top-actions [data-tip].tip-end::after {
-  left: auto;
-  right: 0;
-  transform: translateY(-4px);
-}
-.top-actions [data-tip]:last-child:hover::after,
-.top-actions [data-tip].tip-end:hover::after {
   transform: translateY(0);
 }
 
@@ -1728,6 +1715,32 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   background: rgba(255, 255, 255, .18);
   color: #ffffff;
 }
+.pblock-bar .w-switch {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 1px;
+}
+.pblock.is-compact-print .pblock-bar .w-switch button {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .74);
+  background: transparent;
+}
+.pblock.is-compact-print .pblock-bar .w-switch button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, .12);
+}
+.pblock.is-compact-print .pblock-bar .w-switch button.active {
+  background: #ffffff;
+  color: #0f172a;
+}
 .pblock.is-compact-print:hover .pblock-bar,
 .pblock.is-compact-print:focus-within .pblock-bar {
   opacity: 1;
@@ -2007,16 +2020,48 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .print-cat-group {
   background: var(--well);
   border-radius: var(--r-card);
-  padding: 10px 12px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.print-chk-row {
+.print-cat-row {
+  background: var(--well);
+  border-radius: var(--r-card);
+  padding: 10px 14px;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  transition: background-color 130ms ease;
+}
+.print-cat-row:hover {
+  background: #e6edf5;
+}
+.print-cat-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.print-cat-row .count-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.print-chk-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   cursor: pointer;
   font-size: 13px;
   font-weight: 800;
@@ -2312,7 +2357,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       <span id="totalBadge" class="total-pill num">全 0 件</span>
     </div>
 
-    <div class="role-chip hidden" id="roleChip" title="設定から権限切替できます">
+    <div class="role-chip hidden" id="roleChip" data-tip="設定から権限確認できます">
       <span style="display:inline-flex;align-items:center;gap:6px;">
         <span class="role-dot" id="roleDot"></span>
         <span id="roleLabel">編集者モード</span>
@@ -3113,11 +3158,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           </div>
           <div class="print-pick-list">${cats.map(c => {
             const cnt = pool.filter(d => d.catId === c.id).length;
-            return `<label class="print-cat-group print-chk-row">
-              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+            return `<label class="print-cat-row">
+              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left;">
                 <input type="checkbox" data-cp-cat="${c.id}" ${selectedCatIds.has(c.id) ? 'checked' : ''}>
-                <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
-                <span>${esc(c.name)}</span>
+                <span style="color:${c.color};display:inline-flex;flex-shrink:0;">${ico(c.icon, 'ico-sm')}</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
               </span>
               <span class="count-chip">${cnt}件</span>
             </label>`;
@@ -3569,11 +3614,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     main.innerHTML = `<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <button type="button" id="backCatalogBtn">${ico('arrowLeft', 'ico-sm')}<span>一覧へ</span></button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="detailPrintBtn">${ico('printer', 'ico-sm')}<span>印刷</span></button>
-        ${canEdit() ? `<button type="button" class="btn-soft" id="detailEditMetaBtn">${ico('edit', 'ico-sm')}<span>情報・サムネ編集</span></button>` : ''}
-        ${canEdit() && d.kind === 'step' ? `<button type="button" class="btn-blue" id="goBuilderBtn">${ico('layoutGrid', 'ico-sm')}<span>紙面編集・印刷配置</span></button>` : ''}
-        ${canEdit() ? `<button type="button" id="toggleArchiveDocBtn">${ico('archive', 'ico-sm')}<span>${d.archived ? '復元' : 'アーカイブ'}</span></button>` : ''}
-        ${canEdit() ? `<button type="button" class="btn-danger" id="deleteDocBtn">${ico('trash', 'ico-sm')}<span>削除</span></button>` : ''}
+        <button type="button" id="detailPrintBtn" data-tip="この資料をA4で印刷・PDF保存">${ico('printer', 'ico-sm')}<span>印刷</span></button>
+        ${canEdit() ? `<button type="button" class="btn-soft" id="detailEditMetaBtn" data-tip="タイトル・分類・Driveリンク・サムネイル画像を変更">${ico('edit', 'ico-sm')}<span>情報・サムネ編集</span></button>` : ''}
+        ${canEdit() && d.kind === 'step' ? `<button type="button" class="btn-blue" id="goBuilderBtn" data-tip="手順や画像の追加、全幅/2列の段組、ページ割りを編集">${ico('layoutGrid', 'ico-sm')}<span>紙面編集・印刷配置</span></button>` : ''}
+        ${canEdit() ? `<button type="button" id="toggleArchiveDocBtn" data-tip="${d.archived ? '一覧へ戻して再表示' : '一覧から隠して保管庫へ移動'}">${ico('archive', 'ico-sm')}<span>${d.archived ? '復元' : 'アーカイブ'}</span></button>` : ''}
+        ${canEdit() ? `<button type="button" class="btn-danger" id="deleteDocBtn" data-tip="この資料を完全に削除">${ico('trash', 'ico-sm')}<span>削除</span></button>` : ''}
       </div>
     </div>
     <section class="panel">
@@ -3990,14 +4035,17 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           (b.body ? `<div style="color:var(--sub);white-space:pre-wrap;font-size:12.5px;line-height:1.5;">${esc(b.body)}</div>` : '');
       }
 
-      return `<div class="pblock in-paper ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} is-compact-print" draggable="true" data-bid="${b.id}" data-page="${pageNo}" title="ドラッグで移動／ダブルクリックで編集">
+      return `<div class="pblock in-paper ${b.width === 'half' ? 'is-half' : ''} ${b.type === 'caution' ? 'is-caution' : ''} is-compact-print" draggable="true" data-bid="${b.id}" data-page="${pageNo}" data-tip="ドラッグで移動／ダブルクリックで編集">
         <div class="pblock-bar no-print">
-          <button type="button" data-edit-b="${b.id}" aria-label="編集">${ico('edit', 'ico-sm')}<span>編集</span></button>
+          <button type="button" data-edit-b="${b.id}" aria-label="編集" data-tip="見出し・本文・画像・チェック項目を編集">${ico('edit', 'ico-sm')}<span>編集</span></button>
           ${movePageBtn}
-          <button type="button" data-bw="${b.id}">${b.width === 'half' ? '2列' : '全幅'}</button>
-          <button type="button" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''}>↓</button>
-          <button type="button" data-del-b="${b.id}" aria-label="削除">${ico('trash', 'ico-sm')}</button>
+          <span class="w-switch" role="group" aria-label="幅切替" data-tip="ブロックの横幅を「全幅」か「2列」で切替">
+            <button type="button" data-bw-set="full" data-bid="${b.id}" class="${b.width !== 'half' ? 'active' : ''}">全幅</button>
+            <button type="button" data-bw-set="half" data-bid="${b.id}" class="${b.width === 'half' ? 'active' : ''}">2列</button>
+          </span>
+          <button type="button" data-mv="up" data-bid="${b.id}" ${idxInPage === 0 ? 'disabled' : ''} data-tip="1つ上へ移動">↑</button>
+          <button type="button" data-mv="down" data-bid="${b.id}" ${idxInPage === pageItems.length - 1 ? 'disabled' : ''} data-tip="1つ下へ移動">↓</button>
+          <button type="button" data-del-b="${b.id}" aria-label="削除" data-tip="このブロックを削除">${ico('trash', 'ico-sm')}</button>
         </div>
         ${bodyHtml}
       </div>`;
@@ -4033,20 +4081,20 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       <div class="panel" style="padding:12px 14px;gap:10px;">
         <div class="builder-bar no-print">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="bBackBtn">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
-            <button type="button" class="btn-soft" id="bEditMetaBtn">${ico('edit', 'ico-sm')}<span>基本情報・サムネ</span></button>
-            <button type="button" class="btn-soft" id="bOrientBtn">${d.orientation === 'landscape' ? 'A4横' : 'A4縦'}</button>
-            <div class="view-seg" id="zoomSeg">
+            <button type="button" id="bBackBtn" data-tip="詳細画面へ戻る">${ico('arrowLeft', 'ico-sm')}<span>戻る</span></button>
+            <button type="button" class="btn-soft" id="bEditMetaBtn" data-tip="タイトル・分類・Driveリンク・サムネイル画像を変更">${ico('edit', 'ico-sm')}<span>基本情報・サムネ</span></button>
+            <button type="button" class="btn-soft" id="bOrientBtn" data-tip="用紙の向きを「A4縦」と「A4横」で切替">${d.orientation === 'landscape' ? 'A4横' : 'A4縦'}</button>
+            <div class="view-seg" id="zoomSeg" data-tip="編集画面の拡大率を切替">
               <button type="button" class="${ui.printZoom === 'fit' ? 'active' : ''}" data-z="fit">全体</button>
               <button type="button" class="${ui.printZoom === '0.75' ? 'active' : ''}" data-z="0.75">75%</button>
               <button type="button" class="${ui.printZoom === '1' ? 'active' : ''}" data-z="1">100%</button>
             </div>
-            <button type="button" class="btn-soft" id="bAddPageBtn">＋ ページ追加</button>
-            <button type="button" id="bGuideBtn" data-tip="作り方のガイド">${ico('helpCircle', 'ico-sm')}<span>ガイド</span></button>
+            <button type="button" class="btn-soft" id="bAddPageBtn" data-tip="A4用紙を1ページ追加">＋ ページ追加</button>
+            <button type="button" id="bGuideBtn" data-tip="作り方のガイドを表示">${ico('helpCircle', 'ico-sm')}<span>ガイド</span></button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn-blue" id="bSaveBtn">${ico('check', 'ico-sm')}<span>保存</span></button>
-            <button type="button" class="btn-dark" id="bDoPrintBtn">${ico('printer', 'ico-sm')}<span>印刷・PDF</span></button>
+            <button type="button" class="btn-blue" id="bSaveBtn" data-tip="現在の変更を保存">${ico('check', 'ico-sm')}<span>保存</span></button>
+            <button type="button" class="btn-dark" id="bDoPrintBtn" data-tip="このレイアウトのままA4で印刷・PDF保存">${ico('printer', 'ico-sm')}<span>印刷・PDF</span></button>
           </div>
         </div>
 
@@ -4115,10 +4163,12 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         if (b) openBlockEditModal(d, b);
       });
     });
-    main.querySelectorAll('[data-bw]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const b = d.blocks.find(x => x.id === btn.getAttribute('data-bw'));
-        if (b) { b.width = b.width === 'half' ? 'full' : 'half'; saveState(); render(); }
+    main.querySelectorAll('[data-bw-set]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = d.blocks.find(x => x.id === btn.getAttribute('data-bid'));
+        const nextW = btn.getAttribute('data-bw-set');
+        if (b && b.width !== nextW) { b.width = nextW; saveState(); render(); }
       });
     });
     main.querySelectorAll('[data-move-page]').forEach(btn => {
@@ -4400,7 +4450,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           </div>
           <div id="mThumbIconPane" class="${thumbMode !== 'icon' ? 'hidden' : ''}" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
             <div class="icon-pick-grid" id="mIconGrid">
-              ${THUMB_ICON_KEYS.map(k => `<button type="button" class="icon-pick-btn ${thumbIcon === k ? 'active' : ''}" data-ti="${k}" title="${k}">${ico(k, 'ico')}</button>`).join('')}
+              ${THUMB_ICON_KEYS.map(k => `<button type="button" class="icon-pick-btn ${thumbIcon === k ? 'active' : ''}" data-ti="${k}" data-tip="${k}">${ico(k, 'ico')}</button>`).join('')}
             </div>
             <div class="swatch-row" id="mSwatchRow">
               ${THUMB_SWATCHES.map(col => `<button type="button" class="swatch-btn ${thumbColor === col ? 'active' : ''}" style="background:${col};" data-tc="${col}" aria-label="${col}"></button>`).join('')}
@@ -5460,6 +5510,62 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     const scEl = document.getElementById('stickyChrome');
     if (scEl) new ResizeObserver(syncChromeHeight).observe(scEl);
   }
+  /* ===== グローバル・カスタムCSSツールチップ（z-index最前面・全モーダル／画面共通） ===== */
+  (function initGlobalTooltip() {
+    const tipEl = document.createElement('div');
+    tipEl.id = 'globalTip';
+    tipEl.className = 'global-tip no-print';
+    tipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(tipEl);
+
+    let activeTarget = null;
+    function hideTip() {
+      activeTarget = null;
+      tipEl.classList.remove('is-show');
+    }
+    function positionTip(el) {
+      const text = el.getAttribute('data-tip');
+      if (!text) return hideTip();
+      tipEl.textContent = text;
+      tipEl.classList.add('is-show');
+      const r = el.getBoundingClientRect();
+      const tw = tipEl.offsetWidth;
+      const th = tipEl.offsetHeight;
+      const pad = 8;
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - tw - pad, left));
+      // 画面上部近く（ヘッダー等）は下側、通常は上側へ表示（裏・見切れ防止）
+      let top = r.top - th - 8;
+      if (top < pad) {
+        top = r.bottom + 8;
+        if (top + th > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - th - pad);
+      }
+      tipEl.style.left = `${Math.round(left)}px`;
+      tipEl.style.top = `${Math.round(top)}px`;
+    }
+
+    document.addEventListener('mouseover', e => {
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (!el) return hideTip();
+      if (el === activeTarget) return;
+      activeTarget = el;
+      positionTip(el);
+    });
+    document.addEventListener('mouseout', e => {
+      if (!activeTarget) return;
+      const rel = e.relatedTarget;
+      if (rel && activeTarget.contains(rel)) return;
+      hideTip();
+    });
+    document.addEventListener('focusin', e => {
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (el) { activeTarget = el; positionTip(el); }
+    });
+    document.addEventListener('focusout', hideTip);
+    document.addEventListener('scroll', hideTip, true);
+    document.addEventListener('pointerdown', hideTip, true);
+  })();
+
   applyUiMaster();
   syncChromeHeight();
   render();
