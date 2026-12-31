@@ -1224,6 +1224,113 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .ck-item.done { color: var(--muted); text-decoration: line-through; background: #f8fafc; }
 
 /* ===== モーダル（縦スクロールバーで角丸が潰れない構造） ===== */
+.modal.is-wide {
+  max-width: 780px;
+}
+
+.tsv-section {
+  background: var(--well);
+  border-radius: var(--r-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tsv-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tsv-section-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tsv-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.tsv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.prompt-preview {
+  width: 100%;
+  min-height: 110px;
+  max-height: 180px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  background: #ffffff;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+}
+
+.tsv-input {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.tsv-summary {
+  background: #ffffff;
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--sub);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.tsv-summary.is-error {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.tsv-summary.is-ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.tsv-warn-list {
+  font-size: 11px;
+  color: #b45309;
+  background: #fffbeb;
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  max-height: 90px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
@@ -2082,8 +2189,8 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     });
   }
 
-  /* ===== 大カテゴリ定義（参考画像準拠） ===== */
-  const CATEGORIES = [
+  /* ===== 大カテゴリ定義（初期値・state.categories で更新可能） ===== */
+  const DEFAULT_CATEGORIES = [
     { id: 'c1', name: '1. 予約関連',               icon: 'calendar',  color: '#0284c7', bg: '#eff6ff', tagBg: '#e0f2fe' },
     { id: 'c2', name: '2. 問診票・カルテ・術後説明', icon: 'clipboard', color: '#e11d48', bg: '#fff1f2', tagBg: '#ffe4e6' },
     { id: 'c3', name: '3. 契約書・同意書・見積書',   icon: 'fileCheck', color: '#0d9488', bg: '#f0fdfa', tagBg: '#ccfbf1' },
@@ -2095,7 +2202,43 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     { id: 'c9', name: '9. スタッフ関連',           icon: 'users',     color: '#2563eb', bg: '#eff6ff', tagBg: '#dbeafe' }
   ];
 
-  function getCat(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
+  const CAT_PALETTES = [
+    { color: '#0284c7', bg: '#eff6ff', tagBg: '#e0f2fe', icon: 'calendar' },
+    { color: '#e11d48', bg: '#fff1f2', tagBg: '#ffe4e6', icon: 'clipboard' },
+    { color: '#0d9488', bg: '#f0fdfa', tagBg: '#ccfbf1', icon: 'fileCheck' },
+    { color: '#d97706', bg: '#fffbeb', tagBg: '#fef3c7', icon: 'wallet' },
+    { color: '#7c3aed', bg: '#f5f3ff', tagBg: '#ede9fe', icon: 'folder' },
+    { color: '#ea580c', bg: '#fff7ed', tagBg: '#ffedd5', icon: 'box' },
+    { color: '#0ea5e9', bg: '#f0f9ff', tagBg: '#e0f2fe', icon: 'activity' },
+    { color: '#9333ea', bg: '#faf5ff', tagBg: '#f3e8ff', icon: 'share' },
+    { color: '#2563eb', bg: '#eff6ff', tagBg: '#dbeafe', icon: 'users' }
+  ];
+
+  function getCategories() {
+    return (typeof state !== 'undefined' && state && Array.isArray(state.categories) && state.categories.length)
+      ? state.categories
+      : DEFAULT_CATEGORIES;
+  }
+
+  function makeCategoryDef(numStr, name) {
+    const n = Math.max(1, Number(String(numStr || '1').replace(/\D/g, '')) || 1);
+    const id = `c${n}`;
+    const existingDefault = DEFAULT_CATEGORIES.find(c => c.id === id);
+    const pal = existingDefault || CAT_PALETTES[(n - 1) % CAT_PALETTES.length];
+    return {
+      id,
+      name: String(name || '').trim() || (existingDefault ? existingDefault.name : `${n}. カテゴリ${n}`),
+      icon: pal.icon,
+      color: pal.color,
+      bg: pal.bg,
+      tagBg: pal.tagBg
+    };
+  }
+
+  function getCat(id) {
+    const list = getCategories();
+    return list.find(c => c.id === id) || list[0];
+  }
 
   const DEFAULT_UI_MASTER = {
     cardTitleSize: 13,
@@ -2176,6 +2319,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       editors: ['admin@example.com'],
       lastSync: '2026-12-30 18:30',
       uiMaster: Object.assign({}, DEFAULT_UI_MASTER),
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
       subCategories: JSON.parse(JSON.stringify(DEFAULT_SUB_CATS)),
       docs: [
         { id: 'd1', code: '1101', title: 'WEB予約受付・確定対応マニュアル', catId: 'c1', sub: '予約フロー', kind: 'drive', owner: '管理者', updatedAt: '2026-09-23', url: 'https://docs.google.com/document/d/demo1101/edit', archived: false, html: '', blocks: [] },
@@ -2221,15 +2365,19 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     dragId: null
   };
 
+  function normalizeLoadedState(s) {
+    s.uiMaster = Object.assign({}, DEFAULT_UI_MASTER, s.uiMaster || {});
+    if (!Array.isArray(s.categories) || !s.categories.length) {
+      s.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    }
+    if (!s.subCategories) s.subCategories = JSON.parse(JSON.stringify(DEFAULT_SUB_CATS));
+    return s;
+  }
+
   function loadState() {
     try {
       const r = localStorage.getItem(STORAGE_KEY);
-      if (r) {
-        const parsed = JSON.parse(r);
-        parsed.uiMaster = Object.assign({}, DEFAULT_UI_MASTER, parsed.uiMaster || {});
-        if (!parsed.subCategories) parsed.subCategories = JSON.parse(JSON.stringify(DEFAULT_SUB_CATS));
-        return parsed;
-      }
+      if (r) return normalizeLoadedState(JSON.parse(r));
     } catch (e) {}
     return seedState();
   }
@@ -2368,8 +2516,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
   function canEdit() { return !!state.isEditor; }
 
-  /* ===== モーダル ===== */
-  function openModal({ title, bodyHtml, buttons }) {
+  /* ===== モーダル（外側クリック誤閉じ防止を既定化） ===== */
+  function openModal({ title, bodyHtml, buttons, wide = false, closeOnBackdrop = false }) {
+    ui.modalCloseOnBackdrop = !!closeOnBackdrop;
+    const modalEl = document.querySelector('#backdrop .modal');
+    if (modalEl) modalEl.classList.toggle('is-wide', !!wide);
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalBody').innerHTML = bodyHtml || '';
     const foot = document.getElementById('modalFoot');
@@ -2387,9 +2538,13 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     });
     document.getElementById('backdrop').classList.remove('hidden');
   }
-  function closeModal() { document.getElementById('backdrop').classList.add('hidden'); }
+  function closeModal() {
+    ui.activePasteHandler = null;
+    document.getElementById('backdrop').classList.add('hidden');
+  }
 
-  function openSubModal({ title, bodyHtml, buttons }) {
+  function openSubModal({ title, bodyHtml, buttons, closeOnBackdrop = false }) {
+    ui.subModalCloseOnBackdrop = !!closeOnBackdrop;
     document.getElementById('subModalTitle').textContent = title;
     document.getElementById('subModalBody').innerHTML = bodyHtml || '';
     const foot = document.getElementById('subModalFoot');
@@ -2408,6 +2563,25 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.getElementById('subBackdrop').classList.remove('hidden');
   }
   function closeSubModal() { document.getElementById('subBackdrop').classList.add('hidden'); }
+
+  function copyTextToClipboard(text, okMsg) {
+    const done = () => toast(okMsg || 'コピーしました');
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+    ta.remove();
+  }
 
   /* ===== 確実印刷（別タブ印刷 ＋ ポップアップ制限時のHTML保存フォールバック） ===== */
   function buildStandalonePrintHtml() {
@@ -2537,7 +2711,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         <span class="cat-left"><span class="cat-name">すべて</span></span>
         <span class="cat-count">${activeDocs.length}</span>
       </button>
-      ${CATEGORIES.map(c => {
+      ${getCategories().map(c => {
         const cnt = activeDocs.filter(d => d.catId === c.id).length;
         const isSel = ui.selectedCat === c.id && ui.mode === 'catalog';
         return `<button type="button" class="cat-item ${isSel ? 'active' : ''}" data-cat="${c.id}">
@@ -2568,7 +2742,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     const docs = filteredDocs();
     if (ui.view === 'overview') return renderOverview(main, docs);
 
-    const targetCats = ui.selectedCat ? CATEGORIES.filter(c => c.id === ui.selectedCat) : CATEGORIES;
+    const targetCats = ui.selectedCat ? getCategories().filter(c => c.id === ui.selectedCat) : getCategories();
     const html = targetCats.map(c => {
       const items = docs.filter(d => d.catId === c.id);
       if (ui.search && items.length === 0) return '';
@@ -2687,8 +2861,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
 
   function renderOverview(main, docs) {
-    const max = Math.max(1, ...CATEGORIES.map(c => docs.filter(d => d.catId === c.id).length));
-    main.innerHTML = `<div class="overview-grid">${CATEGORIES.map(c => {
+    const cats = getCategories();
+    const max = Math.max(1, ...cats.map(c => docs.filter(d => d.catId === c.id).length));
+    main.innerHTML = `<div class="overview-grid">${cats.map(c => {
       const cnt = docs.filter(d => d.catId === c.id).length;
       const pct = Math.round((cnt / max) * 100);
       return `<div class="ov-card" data-jump-cat="${c.id}">
@@ -3467,7 +3642,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     function openSubCategoryPicker() {
       openSubModal({
         title: '大カテゴリを選択（コード1桁目）',
-        bodyHtml: `<div class="cat-modal-grid">${CATEGORIES.map(c => `<button type="button" class="cat-tile-btn ${c.id === catId ? 'active' : ''}" data-pick-mc="${c.id}">
+        bodyHtml: `<div class="cat-modal-grid">${getCategories().map(c => `<button type="button" class="cat-tile-btn ${c.id === catId ? 'active' : ''}" data-pick-mc="${c.id}">
           <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
             <span style="color:${c.color};display:inline-flex;">${ico(c.icon, 'ico-sm')}</span>
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
@@ -3783,8 +3958,301 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
 
   /* ===== 設定・表示マスターモーダル ===== */
+  /* ===== 一括編集・TSV 出力／取込／AI編集プロンプト ===== */
+  const TSV_HEADERS = [
+    '行種別', '大カテゴリ番号', '大カテゴリ名', '小分類コード', '小分類名',
+    '資料コード', '資料タイトル', '種別', 'フォルダURL', '原本URL', '状態'
+  ];
+
+  function sanitizeTsvCell(val) {
+    return String(val == null ? '' : val).replace(/[\t\r\n]+/g, ' ').trim();
+  }
+
+  function buildBulkTsv() {
+    const lines = [TSV_HEADERS.join('\t')];
+    const cats = getCategories();
+    const docKeySet = new Set();
+    const docsSorted = [...state.docs].sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+
+    // カテゴリ・小分類定義行（資料が0件の枠も確実に残す）
+    cats.forEach(c => {
+      const catNum = getCatNum(c.id);
+      const subs = getSubList(c.id);
+      subs.forEach(s => {
+        lines.push([
+          'カテゴリ', catNum, c.name, s.code, s.name, '', '', '', '', '', ''
+        ].map(sanitizeTsvCell).join('\t'));
+      });
+    });
+
+    // 資料行
+    docsSorted.forEach(d => {
+      const c = getCat(d.catId);
+      const catNum = getCatNum(d.catId);
+      const subs = getSubList(d.catId);
+      const matchedSub = subs.find(s => s.name === d.sub);
+      const subCode = matchedSub ? matchedSub.code : (String(d.code || '').length >= 2 ? String(d.code).charAt(1) : '1');
+      const kindLabel = d.kind === 'step' ? 'step' : (d.kind === 'html' ? 'html' : 'drive');
+      const statusLabel = d.archived ? 'アーカイブ' : '公開';
+      const rowKey = `${catNum}|${subCode}|${d.code}`;
+      if (docKeySet.has(rowKey)) return;
+      docKeySet.add(rowKey);
+      lines.push([
+        '資料', catNum, c.name, subCode, d.sub || '一般',
+        d.code || '', d.title || '', kindLabel,
+        d.folderUrl || '', d.url || '', statusLabel
+      ].map(sanitizeTsvCell).join('\t'));
+    });
+
+    return lines.join('\n');
+  }
+
+  function buildAiEditPrompt() {
+    return [
+      'あなたは業務マニュアルポータルの構成設計アシスタントです。',
+      '下のTSV（タブ区切り）を編集して、大カテゴリ・小分類・個別マニュアル（資料）の枠組みを一括で作成・整理してください。',
+      '',
+      '【出力ルール】',
+      '1. 説明文や装飾は不要です。そのまま貼り付けられるTSVのみをコードブロックで出力してください。',
+      '2. 1行目のヘッダーは次の11列（タブ区切り）をそのまま維持してください：',
+      TSV_HEADERS.join('\t'),
+      '3. 行種別は「カテゴリ」または「資料」のどちらかを指定してください。',
+      '   - 「カテゴリ」行：大カテゴリ・小分類の枠定義（資料コード以降は空欄）',
+      '   - 「資料」行：各マニュアル・手順書（資料コード・資料タイトルを入力）',
+      '4. コードのルール（半角数字4桁）：',
+      '   - 1桁目＝大カテゴリ番号（1〜9）',
+      '   - 2桁目＝小分類コード（1〜9）',
+      '   - 下2桁＝連番（01, 02, 03...）',
+      '   例）大カテゴリ1・小分類2・1件目 → 1201',
+      '5. 種別の値：drive（Drive原本・既定値） / step（ステップ手順書） / html（HTML資料）',
+      '6. 状態の値：公開（既定値） / アーカイブ',
+      '7. フォルダURL・原本URLが未確定の場合は空欄のままで構いません（既存データにURLがある場合は空欄でも保持されます）。',
+      '8. セルの中にタブや改行を入れないでください。',
+      '',
+      '【やりたい変更内容（ここを書き換えてください）】',
+      '例：既存の枠組みをベースに、小分類を整理して必要なマニュアル案件を不足なく追加してください。'
+    ].join('\n');
+  }
+
+  function downloadTextFile(filename, text, mime) {
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + text], { type: mime || 'text/tab-separated-values;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  function splitTsvRow(line) {
+    return line.split('\t').map(cell => {
+      let s = cell.trim();
+      if (s.length >= 2 && s.startsWith('"') && s.endsWith('"')) {
+        s = s.slice(1, -1).replace(/""/g, '"').trim();
+      }
+      return s;
+    });
+  }
+
+  function normalizeTsvKind(raw) {
+    const v = String(raw || '').toLowerCase();
+    if (/step|手順|ステップ/.test(v)) return 'step';
+    if (/html|css/.test(v)) return 'html';
+    return 'drive';
+  }
+
+  function parseBulkTsv(rawText) {
+    const cleaned = String(rawText || '').replace(/^\uFEFF/, '');
+    const rawLines = cleaned.split(/\r\n|\n|\r/);
+    const catMap = new Map();
+    const subMap = new Map();
+    const docRows = [];
+    const warnings = [];
+    let dataLineCount = 0;
+
+    rawLines.forEach((rawLine, idx) => {
+      if (!rawLine.trim()) return;
+      const cols = splitTsvRow(rawLine);
+      const first = (cols[0] || '').toLowerCase();
+      const second = (cols[1] || '').toLowerCase();
+      if (dataLineCount === 0 && (first === '行種別' || first === 'type' || second === '大カテゴリ番号')) {
+        return;
+      }
+      dataLineCount++;
+      const [rawType, rawCatNum, rawCatName, rawSubCode, rawSubName, rawCode, rawTitle, rawKind, rawFolder, rawUrl, rawStatus] = cols;
+      const catNumDigits = String(rawCatNum || '').replace(/\D/g, '') || (rawCode && /^\d/.test(rawCode) ? rawCode.charAt(0) : '');
+      if (!catNumDigits) {
+        warnings.push(`${idx + 1}行目: 大カテゴリ番号が空のためスキップしました`);
+        return;
+      }
+      const catNum = String(Math.max(1, Number(catNumDigits)));
+      const catId = `c${catNum}`;
+      const existingCat = getCategories().find(c => c.id === catId);
+      if (!catMap.has(catId)) {
+        catMap.set(catId, makeCategoryDef(catNum, rawCatName || (existingCat ? existingCat.name : '')));
+      } else if (rawCatName) {
+        catMap.get(catId).name = rawCatName;
+      }
+
+      if (!subMap.has(catId)) subMap.set(catId, new Map());
+      const cSubs = subMap.get(catId);
+      let subCode = String(rawSubCode || '').replace(/\D/g, '');
+      const subName = String(rawSubName || '').trim();
+      if (!subCode && rawCode && /^\d{2}/.test(rawCode)) subCode = rawCode.charAt(1);
+      if (!subCode && subName) {
+        const hit = [...cSubs.values()].find(s => s.name === subName);
+        subCode = hit ? hit.code : String(Math.min(9, cSubs.size + 1));
+      }
+      if (!subCode) subCode = '1';
+      if (subName || !cSubs.has(subCode)) {
+        const prevSub = (state.subCategories && state.subCategories[catId] || []).find(s => s.code === subCode);
+        cSubs.set(subCode, {
+          code: subCode,
+          name: subName || (cSubs.has(subCode) ? cSubs.get(subCode).name : (prevSub ? prevSub.name : '一般')),
+          icon: (prevSub && prevSub.icon) ? prevSub.icon : getCat(catId).icon
+        });
+      }
+
+      const inferredDoc = /資料|doc|manual|案件/i.test(rawType || '') || (!/カテゴリ|cat/i.test(rawType || '') && !!rawTitle);
+      if (inferredDoc) {
+        if (!rawTitle) {
+          warnings.push(`${idx + 1}行目: 資料タイトルが空のためスキップしました`);
+          return;
+        }
+        docRows.push({
+          catId, catNum, subCode,
+          subName: cSubs.get(subCode).name,
+          code: String(rawCode || '').trim(),
+          title: String(rawTitle).trim(),
+          kind: normalizeTsvKind(rawKind),
+          folderUrl: normalizeDriveUrl(rawFolder || '', 'folder'),
+          url: normalizeDriveUrl(rawUrl || '', 'origin'),
+          archived: /アーカイブ|保管|archived/i.test(rawStatus || '')
+        });
+      }
+    });
+
+    const usedCodes = new Set(docRows.filter(d => d.code).map(d => d.code));
+    docRows.forEach(d => {
+      if (d.code) return;
+      const prefix = `${d.catNum}${d.subCode}`;
+      let seq = 1;
+      while (usedCodes.has(`${prefix}${String(seq).padStart(2, '0')}`)) seq++;
+      d.code = `${prefix}${String(seq).padStart(2, '0')}`;
+      usedCodes.add(d.code);
+    });
+
+    const existingByCode = new Map(state.docs.map(d => [String(d.code || ''), d]));
+    let newDocCount = 0;
+    let updateDocCount = 0;
+    docRows.forEach(r => {
+      if (existingByCode.has(r.code)) updateDocCount++;
+      else newDocCount++;
+    });
+
+    return {
+      ok: catMap.size > 0 || docRows.length > 0,
+      catMap,
+      subMap,
+      docRows,
+      warnings,
+      newDocCount,
+      updateDocCount,
+      catCount: catMap.size,
+      subCount: [...subMap.values()].reduce((acc, m) => acc + m.size, 0)
+    };
+  }
+
+  function applyBulkTsvImport(parsed, mode) {
+    const existingByCode = new Map(state.docs.map(d => [String(d.code || ''), d]));
+    const nextCatMap = new Map();
+    const nextSubObj = {};
+
+    if (mode === 'merge') {
+      getCategories().forEach(c => nextCatMap.set(c.id, Object.assign({}, c)));
+      Object.keys(state.subCategories || {}).forEach(cid => {
+        nextSubObj[cid] = (state.subCategories[cid] || []).map(s => Object.assign({}, s));
+      });
+    }
+
+    parsed.catMap.forEach((cat, cid) => {
+      if (nextCatMap.has(cid)) nextCatMap.get(cid).name = cat.name;
+      else nextCatMap.set(cid, cat);
+    });
+
+    parsed.subMap.forEach((subM, cid) => {
+      if (!nextSubObj[cid]) nextSubObj[cid] = [];
+      subM.forEach(s => {
+        const idx = nextSubObj[cid].findIndex(x => x.code === s.code);
+        if (idx >= 0) nextSubObj[cid][idx] = Object.assign({}, nextSubObj[cid][idx], s);
+        else nextSubObj[cid].push(s);
+      });
+      nextSubObj[cid].sort((a, b) => Number(a.code) - Number(b.code));
+    });
+
+    state.categories = [...nextCatMap.values()].sort((a, b) => Number(getCatNum(a.id)) - Number(getCatNum(b.id)));
+    state.subCategories = nextSubObj;
+
+    const mergeDoc = (r, prev) => {
+      if (prev) {
+        return Object.assign({}, prev, {
+          title: r.title,
+          catId: r.catId,
+          sub: r.subName,
+          kind: r.kind,
+          folderUrl: r.folderUrl || prev.folderUrl || '',
+          url: r.url || prev.url || '',
+          archived: r.archived,
+          updatedAt: todayStr()
+        });
+      }
+      const cat = getCat(r.catId);
+      return {
+        id: `d${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        code: r.code,
+        title: r.title,
+        catId: r.catId,
+        sub: r.subName,
+        kind: r.kind,
+        owner: '管理者',
+        updatedAt: todayStr(),
+        archived: r.archived,
+        folderUrl: r.folderUrl || '',
+        url: r.url || '',
+        html: '',
+        thumbIcon: cat.icon,
+        thumbColor: cat.color,
+        thumbData: '',
+        thumbDriveUrl: '',
+        orientation: 'portrait',
+        pageCount: 1,
+        blocks: r.kind === 'step' ? buildStepTemplateBlocks('basic3') : []
+      };
+    };
+
+    if (mode === 'replace') {
+      state.docs = parsed.docRows.map(r => mergeDoc(r, existingByCode.get(r.code)));
+    } else {
+      const nextDocs = [...state.docs];
+      parsed.docRows.forEach(r => {
+        const idx = nextDocs.findIndex(d => String(d.code || '') === r.code);
+        if (idx >= 0) nextDocs[idx] = mergeDoc(r, nextDocs[idx]);
+        else nextDocs.push(mergeDoc(r, null));
+      });
+      state.docs = nextDocs;
+    }
+
+    if (ui.selectedCat && !state.categories.find(c => c.id === ui.selectedCat)) ui.selectedCat = '';
+    saveState();
+    render();
+  }
+
   function openSettingsModal(initialTab) {
     let tab = initialTab || 'display';
+    let importMode = 'merge';
+    let draftTsvText = '';
+    let lastParsed = null;
     const m = Object.assign({}, DEFAULT_UI_MASTER, state.uiMaster || {});
 
     function draw() {
@@ -3845,6 +4313,47 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         </div>
       `;
 
+      const bulkPane = `
+        <div class="tsv-section">
+          <div class="tsv-section-head">
+            <span class="tsv-section-title">${ico('upload', 'ico-sm')}<span>1. 現在の枠組みを出力（TSV）</span></span>
+            <div class="tsv-actions">
+              <button type="button" class="btn-soft" id="tsvCopyBtn">${ico('clipboard', 'ico-sm')}<span>TSVをコピー</span></button>
+              <button type="button" class="btn-blue" id="tsvDownloadBtn">${ico('fileText', 'ico-sm')}<span>TSVをダウンロード</span></button>
+            </div>
+          </div>
+          <div class="tsv-hint">大カテゴリ ${getCategories().length}件・資料 ${state.docs.length}件をタブ区切り（UTF-8・BOM付き／Excel・スプレッドシート対応）で出力します。URLが空欄の仮登録データも扱えます。</div>
+        </div>
+
+        <div class="tsv-section">
+          <div class="tsv-section-head">
+            <span class="tsv-section-title">${ico('lightbulb', 'ico-sm')}<span>2. 他のAIで編集するプロンプト</span></span>
+            <div class="tsv-actions">
+              <button type="button" class="btn-soft" id="aiPromptCopyBtn">${ico('clipboard', 'ico-sm')}<span>プロンプトのみコピー</span></button>
+              <button type="button" class="btn-sky" id="aiBundleCopyBtn">${ico('share', 'ico-sm')}<span>プロンプト＋現在TSVをコピー</span></button>
+            </div>
+          </div>
+          <textarea class="prompt-preview" readonly id="aiPromptBox">${esc(buildAiEditPrompt())}</textarea>
+        </div>
+
+        <div class="tsv-section">
+          <div class="tsv-section-head">
+            <span class="tsv-section-title">${ico('table', 'ico-sm')}<span>3. TSVを一括取り込み</span></span>
+            <label class="file-pick-lbl btn-soft">${ico('upload', 'ico-sm')}<span>TSVファイルを選択</span><input type="file" accept=".tsv,.txt,text/tab-separated-values" id="tsvFileInput"></label>
+          </div>
+          <div class="seg-choice" id="tsvModeSeg">
+            <button type="button" data-im="merge" class="${importMode === 'merge' ? 'active' : ''}">追加・更新（安全・既存保持）</button>
+            <button type="button" data-im="replace" class="${importMode === 'replace' ? 'active' : ''}">全置換（枠組みを入れ替え）</button>
+          </div>
+          <textarea class="tsv-input" id="tsvImportInput" placeholder="AIが出力したTSV、またはExcel/スプレッドシートからコピーした行をここに貼り付け">${esc(draftTsvText)}</textarea>
+          <div id="tsvSummaryBox" class="tsv-summary">TSVを貼り付けるかファイルを選択すると、反映内容のプレビューが表示されます。</div>
+          <div id="tsvWarnBox" class="tsv-warn-list hidden"></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-dark" id="tsvApplyBtn" disabled>${ico('check', 'ico-sm')}<span>一括取り込みを実行</span></button>
+          </div>
+        </div>
+      `;
+
       const permPane = `
         <div class="field">
           <span class="field-lbl">現在の表示モード（プレビュー確認用）</span>
@@ -3874,32 +4383,36 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
       openModal({
         title: '設定・表示マスター',
+        wide: tab === 'bulk',
         bodyHtml: `
           <div class="tab-row" id="setTabs">
             <button type="button" data-t="display" class="${tab === 'display' ? 'active' : ''}">表示マスター</button>
+            <button type="button" data-t="bulk" class="${tab === 'bulk' ? 'active' : ''}">一括編集・TSV</button>
             <button type="button" data-t="perm" class="${tab === 'perm' ? 'active' : ''}">権限・同期</button>
           </div>
-          ${tab === 'display' ? displayPane : permPane}
+          ${tab === 'display' ? displayPane : (tab === 'bulk' ? bulkPane : permPane)}
         `,
-        buttons: [
-          ...(tab === 'display' ? [{ label: '初期値に戻す', onClick: () => {
-            state.uiMaster = Object.assign({}, DEFAULT_UI_MASTER);
-            applyUiMaster(); saveState(); render(); toast('初期値に戻しました');
-          }}] : []),
-          { label: '閉じる' },
-          { label: '保存', cls: 'btn-dark', onClick: () => {
-            if (tab === 'perm') {
-              const edEl = document.getElementById('editorsInput');
-              if (edEl) state.editors = edEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-            } else {
-              state.uiMaster = Object.assign({}, m);
-              applyUiMaster();
-            }
-            saveState();
-            toast('マスター設定を保存しました');
-            render();
-          }}
-        ]
+        buttons: tab === 'bulk'
+          ? [{ label: '閉じる' }]
+          : [
+              ...(tab === 'display' ? [{ label: '初期値に戻す', onClick: () => {
+                state.uiMaster = Object.assign({}, DEFAULT_UI_MASTER);
+                applyUiMaster(); saveState(); render(); toast('初期値に戻しました');
+              }}] : []),
+              { label: '閉じる' },
+              { label: '保存', cls: 'btn-dark', onClick: () => {
+                if (tab === 'perm') {
+                  const edEl = document.getElementById('editorsInput');
+                  if (edEl) state.editors = edEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                } else {
+                  state.uiMaster = Object.assign({}, m);
+                  applyUiMaster();
+                }
+                saveState();
+                toast('マスター設定を保存しました');
+                render();
+              }}
+            ]
       });
 
       document.querySelectorAll('#setTabs button').forEach(b => {
@@ -3939,6 +4452,81 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             document.querySelectorAll('#umLinesSeg button').forEach(x => x.classList.toggle('active', x === b));
           });
         });
+      } else if (tab === 'bulk') {
+        const refreshPreview = () => {
+          const inp = document.getElementById('tsvImportInput');
+          const sumBox = document.getElementById('tsvSummaryBox');
+          const warnBox = document.getElementById('tsvWarnBox');
+          const applyBtn = document.getElementById('tsvApplyBtn');
+          draftTsvText = inp ? inp.value : '';
+          if (!draftTsvText.trim()) {
+            lastParsed = null;
+            sumBox.className = 'tsv-summary';
+            sumBox.textContent = 'TSVを貼り付けるかファイルを選択すると、反映内容のプレビューが表示されます。';
+            warnBox.classList.add('hidden');
+            applyBtn.disabled = true;
+            return;
+          }
+          lastParsed = parseBulkTsv(draftTsvText);
+          if (!lastParsed.ok) {
+            sumBox.className = 'tsv-summary is-error';
+            sumBox.textContent = '有効なカテゴリ行・資料行が見つかりませんでした。タブ区切りか確認してください。';
+            applyBtn.disabled = true;
+          } else {
+            sumBox.className = 'tsv-summary is-ok';
+            const modeLbl = importMode === 'replace' ? '全置換' : '追加・更新';
+            sumBox.innerHTML = `<strong>解析OK（${modeLbl}）</strong><span>大カテゴリ ${lastParsed.catCount}件</span><span>小分類 ${lastParsed.subCount}件</span><span>新規資料 ${lastParsed.newDocCount}件</span><span>更新資料 ${lastParsed.updateDocCount}件</span>`;
+            applyBtn.disabled = !canEdit();
+            if (!canEdit()) sumBox.innerHTML += `<span style="color:#be123c;">※ 編集権限がありません</span>`;
+          }
+          if (lastParsed.warnings.length) {
+            warnBox.classList.remove('hidden');
+            warnBox.innerHTML = lastParsed.warnings.map(w => `<div>${esc(w)}</div>`).join('');
+          } else {
+            warnBox.classList.add('hidden');
+          }
+        };
+
+        document.getElementById('tsvDownloadBtn').addEventListener('click', () => {
+          downloadTextFile(`manual_framework_${todayStr()}.tsv`, buildBulkTsv());
+          toast('TSVをダウンロードしました');
+        });
+        document.getElementById('tsvCopyBtn').addEventListener('click', () => {
+          copyTextToClipboard(buildBulkTsv(), '現在のTSVをコピーしました');
+        });
+        document.getElementById('aiPromptCopyBtn').addEventListener('click', () => {
+          copyTextToClipboard(buildAiEditPrompt(), 'AI編集プロンプトをコピーしました');
+        });
+        document.getElementById('aiBundleCopyBtn').addEventListener('click', () => {
+          const bundle = `${buildAiEditPrompt()}\n\n【現在のTSV】\n\`\`\`tsv\n${buildBulkTsv()}\n\`\`\``;
+          copyTextToClipboard(bundle, 'プロンプト＋現在TSVをまとめてコピーしました');
+        });
+        document.querySelectorAll('#tsvModeSeg button').forEach(b => {
+          b.addEventListener('click', () => {
+            importMode = b.getAttribute('data-im');
+            document.querySelectorAll('#tsvModeSeg button').forEach(x => x.classList.toggle('active', x === b));
+            refreshPreview();
+          });
+        });
+        document.getElementById('tsvImportInput').addEventListener('input', refreshPreview);
+        document.getElementById('tsvFileInput').addEventListener('change', e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById('tsvImportInput').value = String(reader.result || '');
+            refreshPreview();
+            toast(`「${f.name}」を読み込みました`);
+          };
+          reader.readAsText(f, 'utf-8');
+        });
+        document.getElementById('tsvApplyBtn').addEventListener('click', () => {
+          if (!lastParsed || !lastParsed.ok) return;
+          applyBulkTsvImport(lastParsed, importMode);
+          toast(`一括取り込み完了（大カテゴリ${lastParsed.catCount}・資料${lastParsed.docRows.length}件）`);
+          closeModal();
+        });
+        refreshPreview();
       } else {
         const links = state.resourceLinks || {};
         const openDriveOrWarn = (url, label) => {
@@ -4120,7 +4708,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <span>すべて</span>
           <span class="cat-count">${activeDocs.length}</span>
         </button>
-        ${CATEGORIES.map(c => {
+        ${getCategories().map(c => {
           const cnt = activeDocs.filter(d => d.catId === c.id).length;
           return `<button type="button" class="cat-tile-btn ${ui.selectedCat === c.id ? 'active' : ''}" data-pick-c="${c.id}">
             <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;">
@@ -4194,9 +4782,13 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     b.addEventListener('click', () => { ui.view = b.getAttribute('data-view'); ui.mode = 'catalog'; render(); });
   });
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-  document.getElementById('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') closeModal(); });
+  document.getElementById('backdrop').addEventListener('click', e => {
+    if (e.target.id === 'backdrop' && ui.modalCloseOnBackdrop) closeModal();
+  });
   document.getElementById('subModalCloseBtn').addEventListener('click', closeSubModal);
-  document.getElementById('subBackdrop').addEventListener('click', e => { if (e.target.id === 'subBackdrop') closeSubModal(); });
+  document.getElementById('subBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'subBackdrop' && ui.subModalCloseOnBackdrop) closeSubModal();
+  });
 
   // クリップボード画像貼り付け（モーダル編集時に対応）
   document.addEventListener('paste', e => {
@@ -4226,9 +4818,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         try {
           const loaded = JSON.parse(jsonStr);
           if (loaded && Array.isArray(loaded.docs)) {
-            loaded.uiMaster = Object.assign({}, DEFAULT_UI_MASTER, loaded.uiMaster || {});
-            if (!loaded.subCategories) loaded.subCategories = JSON.parse(JSON.stringify(DEFAULT_SUB_CATS));
-            state = loaded;
+            state = normalizeLoadedState(loaded);
             applyUiMaster();
             render();
           }
