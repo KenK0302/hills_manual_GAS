@@ -728,7 +728,7 @@ body {
 .swatch-btn.active {
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--text);
 }
-@media (max-width: 520px) {
+@media screen and (max-width: 520px) {
   .icon-pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
@@ -1108,12 +1108,13 @@ body {
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  background: #f1f5f9;
+  background: #f8fafc;
 }
 .step-img-box img {
   width: 100%;
-  max-height: 180px;
-  object-fit: cover;
+  max-height: 200px;
+  object-fit: contain;
+  background: #ffffff;
   display: block;
 }
 .step-img-tools {
@@ -1221,7 +1222,7 @@ body {
 textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .inp:focus { border-color: var(--blue); outline: none; }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .step-with-img { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -1652,6 +1653,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 .a4-paper.is-real-a4.is-landscape.is-overflow .a4-limit-line {
   top: 756px;
 }
+.a4-head.is-print-only {
+  display: none;
+}
 .a4-foot {
   position: relative;
   margin-top: auto;
@@ -1831,7 +1835,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   width: 220px;
   background: #ffffff;
 }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .builder-meta-row { grid-template-columns: 96px minmax(0, 1fr); }
   .flow-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tpl-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1946,7 +1950,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 }
 
 /* ===== レスポンシブ（横スライド完全廃止 → モーダル選択） ===== */
-@media (max-width: 960px) {
+@media screen and (max-width: 960px) {
   .topbar {
     padding: 10px 14px;
     gap: 8px;
@@ -1990,30 +1994,56 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   .cat-modal-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 520px) {
+@media screen and (max-width: 520px) {
   .card-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ===== 印刷 ===== */
+/* ===== 印刷（A4 1枚にぴったり収め、2列・画像比率・色を維持） ===== */
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
-  .sticky-chrome, .topbar, .subbar, .sidebar, .builder-bar, .pblock-bar, .dropzone, .no-print, .backdrop, .toast-wrap {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  @page { size: A4 portrait; margin: 10mm; }
+  .sticky-chrome, .topbar, .subbar, .sidebar, .builder-bar, .pblock-bar, .dropzone, .no-print, .backdrop, .toast-wrap, .a4-limit-line {
     display: none !important;
   }
-  body { background: #ffffff; padding-top: 0 !important; }
-  .workspace { display: block; }
-  .main { padding: 0; }
-  .cat-panel, .panel { border: none; padding: 0; break-inside: auto; }
+  html, body {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .workspace { display: block !important; }
+  .main { padding: 0 !important; margin: 0 !important; }
+  .cat-panel, .panel {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    break-inside: auto;
+  }
+  .a4-pages-wrap,
+  .a4-zoom-viewport {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    display: block !important;
+  }
   .a4-paper,
   .a4-paper.is-real-a4,
   .a4-paper.is-real-a4.is-landscape {
-    box-shadow: none;
-    padding: 0;
-    margin: 0;
-    width: auto !important;
-    min-height: 268mm !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 260mm !important;
     max-width: none !important;
     transform: none !important;
+    gap: 8px !important;
     display: flex !important;
     flex-direction: column !important;
     page-break-after: always;
@@ -2021,17 +2051,81 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
   .a4-paper.is-landscape,
   .a4-paper.is-real-a4.is-landscape {
-    min-height: 182mm !important;
+    min-height: 176mm !important;
+  }
+  .a4-paper:last-child,
+  .a4-paper-frame:last-child .a4-paper {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  .a4-paper-frame {
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .a4-paper-frame:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  .a4-head.is-print-only {
+    display: flex !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 2px !important;
+  }
+  .a4-head {
+    padding-bottom: 6px !important;
+  }
+  .a4-title {
+    font-size: 18px !important;
+  }
+  .a4-page-meta { display: none !important; }
+  .block-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  .pblock {
+    padding: 8px 12px !important;
+    gap: 4px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pblock.is-half {
+    grid-column: span 1 !important;
+  }
+  .step-with-img {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 36%) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+  .step-img-box {
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  .step-img-box img {
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 155px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin-left: auto !important;
+  }
+  .step-badge {
+    background: #0f172a !important;
+    color: #ffffff !important;
+  }
+  .a4-foot {
+    padding-top: 8px !important;
+    min-height: 40px !important;
   }
   .a4-foot-watermark {
-    color: rgba(15, 23, 42, 0.15) !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    color: rgba(15, 23, 42, 0.14) !important;
+    font-size: 38px !important;
   }
-  .a4-paper-frame { height: auto !important; }
-  .a4-limit-line { display: none !important; }
-  .a4-paper:last-child { page-break-after: auto; break-after: auto; }
-  .pblock { break-inside: avoid; page-break-inside: avoid; }
   .step-img-tools { display: none !important; }
   .inp, textarea.inp { border: none; padding: 0; }
 }
@@ -3018,7 +3112,17 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       content = `<div class="a4-pages-wrap">${pages.map(pg => {
         const items = d.blocks.filter(b => (b.page || 1) === pg);
         return `<div class="a4-paper ${d.orientation === 'landscape' ? 'is-landscape' : ''}">
-          ${pages.length > 1 ? `<div class="a4-page-meta"><span>${pg} / ${pages.length} ページ</span></div>` : ''}
+          ${pg === 1 ? `<div class="a4-head is-print-only">
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;">${esc(c.name)} / ${esc(d.sub || '一般')}</div>
+              <h2 class="a4-title">${esc(d.code)} ${esc(d.title)}</h2>
+            </div>
+            <span class="doc-meta">${esc(d.owner)} / 更新 ${esc(d.updatedAt)}</span>
+          </div>` : `<div class="a4-head is-print-only" style="padding-bottom:6px;">
+            <span style="font-size:11px;color:var(--muted);font-weight:700;">${esc(d.code)} ${esc(d.title)}</span>
+            <span class="doc-meta">${pg} / ${pages.length}</span>
+          </div>`}
+          ${pages.length > 1 ? `<div class="a4-page-meta no-print"><span>${pg} / ${pages.length} ページ</span></div>` : ''}
           <div class="block-grid">${items.map(b => {
             if (b.type === 'step') stepNo++;
             const badge = b.type === 'step' ? `<span class="step-badge">STEP ${stepNo}</span>` : (b.type === 'caution' ? `<span class="count-chip" style="color:#b45309;background:#fef3c7;">注意</span>` : `<span class="count-chip">${b.type === 'checklist' ? 'チェック' : '画像'}</span>`);
@@ -3059,14 +3163,14 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       </div>
     </div>
     <section class="panel">
-      <div class="detail-head">
+      <div class="detail-head ${d.kind === 'step' ? 'no-print' : ''}">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="num" style="font-weight:800;font-size:17px;color:${c.color};">${esc(d.code)}</span>
             <span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(c.name)} / ${esc(d.sub || '一般')}</span>
             ${d.archived ? `<span class="count-chip" style="background:#fef3c7;color:#92400e;">アーカイブ</span>` : ''}
             ${(d.folderUrl || d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl))
-              ? `<button type="button" class="btn-soft" style="min-height:24px;padding:0 9px;font-size:11px;" id="detailOpenDriveFolder">${ico('folder', 'ico-sm')}<span>保存先Drive</span></button>`
+              ? `<button type="button" class="btn-soft no-print" style="min-height:24px;padding:0 9px;font-size:11px;" id="detailOpenDriveFolder">${ico('folder', 'ico-sm')}<span>保存先Drive</span></button>`
               : ''}
           </div>
           <h1 class="detail-title">${esc(d.title)}</h1>
