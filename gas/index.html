@@ -336,10 +336,6 @@ body {
   display: none;
 }
 
-.cat-picker-compact {
-  display: none;
-}
-
 /* ===== 本体シェル（左サイドバー + 右コンテンツ） ===== */
 .workspace {
   display: grid;
@@ -1993,7 +1989,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
   }
   .subbar .view-seg { display: none; }
   .view-picker-mobile { display: inline-flex; }
-  .cat-picker-compact { display: inline-flex; }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2356,14 +2351,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       <span>登録資料総数</span>
       <span id="totalBadge" class="total-pill num">全 0 件</span>
     </div>
-
-    <div class="role-chip hidden" id="roleChip" data-tip="設定から権限確認できます">
-      <span style="display:inline-flex;align-items:center;gap:6px;">
-        <span class="role-dot" id="roleDot"></span>
-        <span id="roleLabel">編集者モード</span>
-      </span>
-      <span class="num" style="color:var(--muted);">権限</span>
-    </div>
   </aside>
 
   <!-- 右メイン -->
@@ -2654,7 +2641,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     showArchive: false,
     mode: 'catalog', // catalog | detail | builder
     activeDocId: null,
-    builderMode: 'edit',
     dragId: null,
     openCats: {} // デフォルトはすべて閉じた状態
   };
@@ -3328,8 +3314,6 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     document.getElementById('totalBadge').textContent = `全 ${activeDocs.length} 件`;
     document.getElementById('newBtn').classList.toggle('hidden', !canEdit());
     document.getElementById('archiveToggleBtn').classList.toggle('is-on', ui.showArchive);
-    document.getElementById('roleLabel').textContent = canEdit() ? '編集者（特定ユーザー）' : '閲覧のみ';
-    document.getElementById('roleDot').style.background = canEdit() ? '#10b981' : '#94a3b8';
 
     const sortLabels = { code_asc: 'コード昇順', code_desc: 'コード降順', date_desc: '更新日順' };
     document.getElementById('sortLabel').textContent = sortLabels[ui.sort] || 'コード昇順';
@@ -3391,6 +3375,44 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     });
   }
 
+  function renderCategoryBody(items, c) {
+    if (items.length === 0) return `<div class="empty">該当する資料はありません</div>`;
+    if (ui.view === 'grid' || ui.view === 'mini') {
+      return `<div class="card-grid ${ui.view === 'mini' ? 'is-mini' : ''}">${items.map(d => renderCardHtml(d, c)).join('')}</div>`;
+    }
+    if (ui.view === 'table') {
+      return `<div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th style="width:76px;">コード</th><th>資料タイトル</th><th style="width:120px;">小分類</th><th style="width:84px;">種別</th><th style="width:140px;">担当 / 更新日</th></tr></thead>
+        <tbody>${items.map(d => `<tr data-open-doc="${d.id}">
+          <td class="num" style="font-weight:800;font-size:15px;color:${c.color};">${esc(d.code)}</td>
+          <td style="font-weight:800;color:var(--text);">${esc(d.title)}</td>
+          <td><span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(d.sub)}</span></td>
+          <td>${d.kind === 'step' ? '手順書' : (d.kind === 'html' ? 'HTML' : '原本')}</td>
+          <td class="doc-meta">${esc(d.owner)}/${esc(d.updatedAt)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    }
+    if (ui.view === 'tree') {
+      const subs = [...new Set(items.map(i => i.sub || '一般'))];
+      return `<div class="tree-body">${subs.map(sub => {
+        const group = items.filter(i => (i.sub || '一般') === sub);
+        return `<div>
+          <div class="tree-group-title"><span class="cat-dot" style="background:${c.color};"></span>${esc(sub)} (${group.length})</div>
+          <div class="tree-children">${group.map(d => `
+            <div class="tree-row" data-open-doc="${d.id}">
+              <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                <span class="num" style="font-weight:800;color:${c.color};font-size:15px;">${esc(d.code)}</span>
+                <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.title)}</span>
+              </span>
+              <span class="doc-meta">${d.kind === 'step' ? '手順' : (d.kind === 'html' ? 'HTML' : '原本')} ・ ${esc(d.updatedAt)}</span>
+            </div>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    }
+    return '';
+  }
+
   /* ===== メイン描画 ===== */
   function render() {
     renderChrome();
@@ -3407,43 +3429,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       if (ui.search && items.length === 0) return '';
       if (!ui.selectedCat && items.length === 0 && !ui.showArchive) return '';
 
-      let body = '';
-      if (items.length === 0) {
-        body = `<div class="empty">該当する資料はありません</div>`;
-      } else if (ui.view === 'grid' || ui.view === 'mini') {
-        body = `<div class="card-grid ${ui.view === 'mini' ? 'is-mini' : ''}">
-          ${items.map(d => renderCardHtml(d, c)).join('')}
-        </div>`;
-      } else if (ui.view === 'table') {
-        body = `<div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th style="width:76px;">コード</th><th>資料タイトル</th><th style="width:120px;">小分類</th><th style="width:84px;">種別</th><th style="width:140px;">担当 / 更新日</th></tr></thead>
-          <tbody>${items.map(d => `<tr data-open-doc="${d.id}">
-            <td class="num" style="font-weight:800;font-size:15px;color:${c.color};">${esc(d.code)}</td>
-            <td style="font-weight:800;color:var(--text);">${esc(d.title)}</td>
-            <td><span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(d.sub)}</span></td>
-            <td>${d.kind === 'step' ? '手順書' : (d.kind === 'html' ? 'HTML' : '原本')}</td>
-            <td class="doc-meta">${esc(d.owner)}/${esc(d.updatedAt)}</td>
-          </tr>`).join('')}</tbody>
-        </table></div>`;
-      } else if (ui.view === 'tree') {
-        const subs = [...new Set(items.map(i => i.sub || '一般'))];
-        body = `<div class="tree-body">${subs.map(sub => {
-          const group = items.filter(i => (i.sub || '一般') === sub);
-          return `<div>
-            <div class="tree-group-title"><span class="cat-dot" style="background:${c.color};"></span>${esc(sub)} (${group.length})</div>
-            <div class="tree-children">${group.map(d => `
-              <div class="tree-row" data-open-doc="${d.id}">
-                <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
-                  <span class="num" style="font-weight:800;color:${c.color};font-size:15px;">${esc(d.code)}</span>
-                  <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.title)}</span>
-                </span>
-                <span class="doc-meta">${d.kind === 'step' ? '手順' : (d.kind === 'html' ? 'HTML' : '原本')} ・ ${esc(d.updatedAt)}</span>
-              </div>`).join('')}
-            </div>
-          </div>`;
-        }).join('')}</div>`;
-      }
-
+      const body = renderCategoryBody(items, c);
       const isOpen = !!ui.search.trim() || !!ui.selectedCat || !!ui.openCats[c.id];
       return `<section class="cat-panel ${isOpen ? '' : 'is-closed'}">
         <div class="cat-panel-head" style="background:${c.bg};" data-toggle-cat="${c.id}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -3668,7 +3654,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       if (u) openExternalUrl(u, 'folder');
     });
     const gb = document.getElementById('goBuilderBtn');
-    if (gb) gb.addEventListener('click', () => { ui.mode = 'builder'; ui.builderMode = 'edit'; render(); });
+    if (gb) gb.addEventListener('click', () => { ui.mode = 'builder'; render(); });
     const ab = document.getElementById('toggleArchiveDocBtn');
     if (ab) ab.addEventListener('click', () => {
       d.archived = !d.archived;
@@ -3759,6 +3745,33 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     });
   }
 
+  function uploadImageToDrive(dataUrl, fileName, { onSuccess, onError } = {}) {
+    if (!IS_GAS) return;
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.folderUrl) {
+          state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
+        }
+        if (onSuccess) onSuccess(res || {});
+      })
+      .withFailureHandler(err => {
+        if (onError) onError(err);
+      })
+      .uploadStepImage(dataUrl, fileName);
+  }
+
+  function bindImageDropzone(el, onFile) {
+    if (!el) return;
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('is-over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('is-over'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('is-over');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) onFile(f);
+    });
+  }
+
   function handleAttachImage(doc, blockId, file) {
     if (!file || !file.type.startsWith('image/')) {
       toast('画像ファイルを選んでください');
@@ -3768,15 +3781,13 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     if (!block) return;
     toast('画像を読み込み中...');
     compressImageToDataUrl(file, 1200, 0.82).then(dataUrl => {
-      // まず画面に即座に表示
       block.img = dataUrl;
       block.imgUploading = IS_GAS;
       render();
 
       if (IS_GAS) {
-        const safeName = `${doc.code || 'doc'}_${block.id}_${Date.now()}.jpg`;
-        google.script.run
-          .withSuccessHandler(res => {
+        uploadImageToDrive(dataUrl, `${doc.code || 'doc'}_${block.id}_${Date.now()}.jpg`, {
+          onSuccess: res => {
             block.imgUploading = false;
             block.imgFileId = res.fileId || '';
             block.imgDriveUrl = res.url || '';
@@ -3784,15 +3795,15 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             saveState();
             render();
             toast('Googleドライブに共有保存しました');
-          })
-          .withFailureHandler(err => {
+          },
+          onError: err => {
             block.imgUploading = false;
             saveState();
             render();
             toast('Drive保存に失敗しました（画面内表示のみ）');
             console.warn(err);
-          })
-          .uploadStepImage(dataUrl, safeName);
+          }
+        });
       } else {
         saveState();
         toast('写真を追加しました（本番はDriveへ自動共有保存）');
@@ -3960,21 +3971,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         compressImageToDataUrl(file, 1200, 0.82).then(dataUrl => {
           draft.img = dataUrl;
           drawModal();
-          if (IS_GAS) {
-            google.script.run
-              .withSuccessHandler(res => {
-                draft.imgFileId = res.fileId || '';
-                draft.imgDriveUrl = res.url || '';
-                draft.img = res.previewUrl || dataUrl;
-                if (res.folderUrl) {
-                  state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
-                }
-                toast('Driveに共有保存しました');
-                drawModal();
-              })
-              .withFailureHandler(() => { toast('Drive保存に失敗（画面内保持）'); })
-              .uploadStepImage(dataUrl, `${doc.code || 'doc'}_${block.id}_${Date.now()}.jpg`);
-          }
+          uploadImageToDrive(dataUrl, `${doc.code || 'doc'}_${block.id}_${Date.now()}.jpg`, {
+            onSuccess: res => {
+              draft.imgFileId = res.fileId || '';
+              draft.imgDriveUrl = res.url || '';
+              draft.img = res.previewUrl || dataUrl;
+              toast('Driveに共有保存しました');
+              drawModal();
+            },
+            onError: () => { toast('Drive保存に失敗（画面内保持）'); }
+          });
         });
       };
 
@@ -3987,16 +3993,7 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         const u = draft.imgDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
         if (u) openExternalUrl(u, draft.imgDriveUrl ? 'origin' : 'folder');
       });
-      const dz = document.getElementById('beDropzone');
-      if (dz) {
-        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
-        dz.addEventListener('dragleave', () => dz.classList.remove('is-over'));
-        dz.addEventListener('drop', e => {
-          e.preventDefault(); dz.classList.remove('is-over');
-          const f = e.dataTransfer.files && e.dataTransfer.files[0];
-          if (f) setDraftFile(f);
-        });
-      }
+      bindImageDropzone(document.getElementById('beDropzone'), setDraftFile);
       ui.activePasteHandler = setDraftFile;
     }
     drawModal();
@@ -4615,36 +4612,22 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
         thumbData = dataUrl;
         thumbMode = 'image';
         renderThumbPreview();
-        if (IS_GAS) {
-          google.script.run
-            .withSuccessHandler(res => {
-              thumbData = res.previewUrl || dataUrl;
-              thumbDriveUrl = res.url || '';
-              if (res.folderUrl) {
-                state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
-              }
-              renderThumbPreview();
-              toast('サムネイルをDriveに共有保存しました');
-            })
-            .withFailureHandler(() => { toast('Drive保存に失敗（画面内保持）'); })
-            .uploadStepImage(dataUrl, `thumb_${Date.now()}.jpg`);
-        }
+        uploadImageToDrive(dataUrl, `thumb_${Date.now()}.jpg`, {
+          onSuccess: res => {
+            thumbData = res.previewUrl || dataUrl;
+            thumbDriveUrl = res.url || '';
+            renderThumbPreview();
+            toast('サムネイルをDriveに共有保存しました');
+          },
+          onError: () => { toast('Drive保存に失敗（画面内保持）'); }
+        });
       });
     };
     const tf = document.getElementById('mThumbFile');
     if (tf) tf.addEventListener('change', () => { if (tf.files && tf.files[0]) handleThumbFile(tf.files[0]); });
     const tc = document.getElementById('mThumbClear');
     if (tc) tc.addEventListener('click', () => { thumbData = ''; thumbDriveUrl = ''; thumbMode = 'icon'; renderThumbPreview(); });
-    const td = document.getElementById('mThumbDrop');
-    if (td) {
-      td.addEventListener('dragover', e => { e.preventDefault(); td.classList.add('is-over'); });
-      td.addEventListener('dragleave', () => td.classList.remove('is-over'));
-      td.addEventListener('drop', e => {
-        e.preventDefault(); td.classList.remove('is-over');
-        const f = e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) handleThumbFile(f);
-      });
-    }
+    bindImageDropzone(document.getElementById('mThumbDrop'), handleThumbFile);
     ui.activePasteHandler = handleThumbFile;
   }
 
