@@ -21,11 +21,13 @@ const SHEET_LOGS = 'AuditLogs';
  * Webアプリ エントリーポイント
  */
 function doGet() {
-  return HtmlService.createTemplateFromFile('index')
+  const out = HtmlService.createTemplateFromFile('index')
     .evaluate()
-    .setTitle('業務マニュアル・手順書ポータル')
+    .setTitle('Manual_ | 業務マニュアルポータル')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0');
+  // 公開PNG/ICO URLを用意する場合は out.setFaviconUrl('https://...') でタブ側にも反映可能
+  return out;
 }
 
 /**
@@ -106,14 +108,37 @@ function setupPortalResources() {
 }
 
 /**
- * 現在のユーザーが編集権限（特定ユーザー許可リスト）を持つか判定
+ * 現在のユーザーが編集権限（特定ユーザー許可リスト）を持つか判定＋保存先URL返却
  */
 function getCurrentUserPermission() {
   const email = (Session.getActiveUser().getEmail() || '').toLowerCase();
   const allowed = getAllowedEditors_();
   // 未設定時はデプロイ実行者のみ許可（初回安全側）
   const isEditor = allowed.length > 0 && allowed.indexOf(email) >= 0;
-  return { email: email, isEditor: isEditor, editors: isEditor ? allowed : [] };
+  return {
+    email: email,
+    isEditor: isEditor,
+    editors: isEditor ? allowed : [],
+    links: getPortalResourceLinks()
+  };
+}
+
+/**
+ * 保存先Google Driveフォルダ・管理スプレッドシート・状態JSONのURLを返す
+ */
+function getPortalResourceLinks() {
+  const props = PropertiesService.getScriptProperties();
+  const ssId = props.getProperty(PROP_DB_SHEET_ID) || '';
+  const folderId = props.getProperty(PROP_IMAGE_FOLDER_ID) || '';
+  const stateFileId = props.getProperty(PROP_STATE_FILE_ID) || '';
+  return {
+    imageFolderId: folderId,
+    imageFolderUrl: folderId ? 'https://drive.google.com/drive/folders/' + folderId : '',
+    spreadsheetId: ssId,
+    spreadsheetUrl: ssId ? 'https://docs.google.com/spreadsheets/d/' + ssId + '/edit' : '',
+    stateFileId: stateFileId,
+    stateFileUrl: stateFileId ? 'https://drive.google.com/file/d/' + stateFileId + '/view' : ''
+  };
 }
 
 function assertEditor_() {
@@ -248,6 +273,7 @@ function uploadStepImage(base64DataUrl, fileName) {
   return {
     fileId: file.getId(),
     url: file.getUrl(),
+    folderUrl: 'https://drive.google.com/drive/folders/' + folderId,
     shareMode: shareMode,
     previewUrl: 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1200'
   };

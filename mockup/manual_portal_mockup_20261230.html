@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manual_</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M18 18h12a6 6 0 0 1 6 6v22a4 4 0 0 0-4-4H18z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M46 18H38a6 6 0 0 0-2 .35' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='36' y1='30' x2='46' y2='30' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='36' y1='42' x2='48' y2='42' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -1643,21 +1644,45 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
 .toast-wrap {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 120;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
+  pointer-events: none;
 }
 .toast {
   background: var(--text);
   color: #ffffff;
   border-radius: var(--r-pill);
-  padding: 9px 16px;
-  font-size: 12.5px;
+  padding: 10px 18px;
+  font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, .35);
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, .42);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastDrop 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  white-space: nowrap;
+}
+@keyframes toastDrop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.brand-logo-svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.drive-link-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .empty {
@@ -1777,7 +1802,16 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 <!-- トップバー -->
 <header class="topbar">
   <div class="topbar-left">
-    <button class="brand-btn" id="homeBtn" type="button">Manual_</button>
+    <button class="brand-btn" id="homeBtn" type="button">
+      <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#0f172a"/>
+        <path d="M18 18h12a6 6 0 0 1 6 6v22a4 4 0 0 0-4-4H18z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M46 18H38a6 6 0 0 0-2 .35" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="36" y1="30" x2="46" y2="30" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="36" y1="42" x2="48" y2="42" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span>Manual_</span>
+    </button>
   </div>
 
   <div class="top-actions">
@@ -2175,9 +2209,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     const w = document.getElementById('toastWrap');
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = msg;
+    el.innerHTML = `${ico('check', 'ico-sm')}<span>${esc(msg)}</span>`;
     w.appendChild(el);
-    setTimeout(() => el.remove(), 2400);
+    setTimeout(() => el.remove(), 2600);
   }
 
   function canEdit() { return !!state.isEditor; }
@@ -2586,6 +2620,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
             <span class="num" style="font-weight:800;font-size:17px;color:${c.color};">${esc(d.code)}</span>
             <span class="sub-tag" style="background:${c.tagBg};color:${c.color};">${esc(c.name)} / ${esc(d.sub || '一般')}</span>
             ${d.archived ? `<span class="count-chip" style="background:#fef3c7;color:#92400e;">アーカイブ</span>` : ''}
+            ${(d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl))
+              ? `<button type="button" class="btn-soft" style="min-height:24px;padding:0 9px;font-size:11px;" id="detailOpenDriveFolder">${ico('folder', 'ico-sm')}<span>保存先Drive</span></button>`
+              : ''}
           </div>
           <h1 class="detail-title">${esc(d.title)}</h1>
         </div>
@@ -2613,6 +2650,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
     if (em) em.addEventListener('click', () => openCreateModal(d.catId, d));
     const ob = document.getElementById('openOriginBtn');
     if (ob) ob.addEventListener('click', () => window.open(d.url, '_blank', 'noopener'));
+    const dfBtn = document.getElementById('detailOpenDriveFolder');
+    if (dfBtn) dfBtn.addEventListener('click', () => {
+      const u = d.thumbDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
+      if (u) window.open(u, '_blank', 'noopener');
+    });
     const gb = document.getElementById('goBuilderBtn');
     if (gb) gb.addEventListener('click', () => { ui.mode = 'builder'; ui.builderMode = 'edit'; render(); });
     const ab = document.getElementById('toggleArchiveDocBtn');
@@ -2799,7 +2841,12 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       const canImg = block.type === 'step' || block.type === 'caution' || block.type === 'image';
       const imgSection = canImg ? `
         <div class="field">
-          <span class="field-lbl">画像（任意・Google Driveに自動共有保存）</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="field-lbl">画像（任意・Google Driveに自動共有保存）</span>
+            ${(draft.imgDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl))
+              ? `<button type="button" class="btn-soft" style="min-height:24px;padding:0 9px;font-size:11px;" id="beOpenImgDrive">${ico('ext', 'ico-sm')}<span>${draft.imgDriveUrl ? 'Driveで画像を開く' : '保存先フォルダ'}</span></button>`
+              : ''}
+          </div>
           ${draft.img
             ? `<div class="step-img-box"><img src="${draft.img}" alt=""><div class="step-img-tools"><label class="file-pick-lbl is-dark">変更<input type="file" accept="image/*" id="beImgInput"></label><button type="button" id="beRmImgBtn">削除</button></div></div>`
             : `<div class="dropzone" id="beDropzone" style="padding:12px;">
@@ -2907,6 +2954,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
                 draft.imgFileId = res.fileId || '';
                 draft.imgDriveUrl = res.url || '';
                 draft.img = res.previewUrl || dataUrl;
+                if (res.folderUrl) {
+                  state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
+                }
                 toast('Driveに共有保存しました');
                 drawModal();
               })
@@ -2920,6 +2970,11 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
       if (fi) fi.addEventListener('change', () => { if (fi.files && fi.files[0]) setDraftFile(fi.files[0]); });
       const rm = document.getElementById('beRmImgBtn');
       if (rm) rm.addEventListener('click', () => { draft.img = ''; draft.imgFileId = ''; draft.imgDriveUrl = ''; drawModal(); });
+      const beDrv = document.getElementById('beOpenImgDrive');
+      if (beDrv) beDrv.addEventListener('click', () => {
+        const u = draft.imgDriveUrl || (state.resourceLinks && state.resourceLinks.imageFolderUrl);
+        if (u) window.open(u, '_blank', 'noopener');
+      });
       const dz = document.getElementById('beDropzone');
       if (dz) {
         dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-over'); });
@@ -3496,6 +3551,9 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           google.script.run
             .withSuccessHandler(res => {
               thumbData = res.previewUrl || dataUrl;
+              if (res.folderUrl) {
+                state.resourceLinks = Object.assign({}, state.resourceLinks || {}, { imageFolderUrl: res.folderUrl });
+              }
               renderThumbPreview();
               toast('サムネイルをDriveに共有保存しました');
             })
@@ -3596,6 +3654,15 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           <label for="editorsInput">編集許可メールアドレス（1行1件）</label>
           <textarea id="editorsInput" class="inp">${esc((state.editors || []).join('\n'))}</textarea>
         </div>
+        <div class="field">
+          <span class="field-lbl">Google Drive 保存先リンク</span>
+          <div class="drive-link-grid">
+            <button type="button" class="btn-sky" id="openFolderLinkBtn">${ico('folder', 'ico-sm')}<span>保存先フォルダ</span></button>
+            <button type="button" class="btn-soft" id="openSheetLinkBtn">${ico('table', 'ico-sm')}<span>管理スプレッドシート</span></button>
+            <button type="button" class="btn-soft" id="openStateLinkBtn">${ico('ext', 'ico-sm')}<span>状態データ(JSON)</span></button>
+          </div>
+          ${!(state.resourceLinks && state.resourceLinks.imageFolderUrl) ? `<span style="font-size:11px;color:var(--muted);">※ GASエディタで setupPortalResources() を実行すると実URLに自動接続します。</span>` : ''}
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;background:var(--well);padding:10px 12px;border-radius:10px;">
           <span style="font-size:12px;color:var(--sub);">最終同期: ${esc(state.lastSync)}</span>
           <button type="button" class="btn-soft" id="syncNowBtn">${ico('refresh', 'ico-sm')}<span>Drive同期</span></button>
@@ -3670,6 +3737,14 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
           });
         });
       } else {
+        const links = state.resourceLinks || {};
+        const openDriveOrWarn = (url, label) => {
+          if (url) window.open(url, '_blank', 'noopener');
+          else toast(`${label}のURLはGAS接続後に自動で有効になります`);
+        };
+        document.getElementById('openFolderLinkBtn').addEventListener('click', () => openDriveOrWarn(links.imageFolderUrl, '保存先フォルダ'));
+        document.getElementById('openSheetLinkBtn').addEventListener('click', () => openDriveOrWarn(links.spreadsheetUrl, '管理スプレッドシート'));
+        document.getElementById('openStateLinkBtn').addEventListener('click', () => openDriveOrWarn(links.stateFileUrl, '状態データ(JSON)'));
         document.getElementById('setEditorOn').addEventListener('click', () => { state.isEditor = true; saveState(); render(); draw(); });
         document.getElementById('setEditorOff').addEventListener('click', () => { state.isEditor = false; saveState(); render(); draw(); });
         document.getElementById('syncNowBtn').addEventListener('click', () => { state.lastSync = todayStr(); saveState(); toast('Drive同期完了'); });
@@ -3960,9 +4035,10 @@ textarea.inp { min-height: 54px; resize: vertical; line-height: 1.45; }
 
     google.script.run
       .withSuccessHandler(perm => {
-        if (perm && typeof perm.isEditor === 'boolean') {
-          state.isEditor = perm.isEditor;
+        if (perm) {
+          if (typeof perm.isEditor === 'boolean') state.isEditor = perm.isEditor;
           if (Array.isArray(perm.editors) && perm.editors.length > 0) state.editors = perm.editors;
+          if (perm.links) state.resourceLinks = perm.links;
           render();
         }
       })
